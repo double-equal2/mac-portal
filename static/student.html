@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="api.js"></script>
+<h1>Student</h1> <button onclick="logout()">Log out</button>
+<button class="danger" onclick="emergency()">Emergency</button>
+<section id="profileBox" hidden><h2>Your details</h2><form id="profile">
+<input name="name" placeholder="Name" required> <input name="dob" type="date" required>
+<input name="gender" placeholder="Gender" required> <input name="hostel" placeholder="Hostel" required></form>
+<button onclick="saveProfile()">Save</button></section>
+<section><h2>Book</h2><form id="booking"><select name="slot_id" id="slots"></select> <input name="reason" placeholder="Reason"></form><button onclick="book()">Book</button></section>
+<section><h2>My appointments and records</h2><div id="list"></div></section>
+<section><h2>Report a health issue</h2><textarea id="issue"></textarea><label><input type="checkbox" id="urg"> Urgent</label> <button onclick="report()">Send</button></section>
+<section><h2>Ask MAC</h2><input id="q"> <button onclick="ask()">Ask</button><p id="ans"></p></section>
+<script src="student.js"></script>

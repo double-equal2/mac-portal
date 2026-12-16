@@ -1,0 +1,5 @@
+SAMPLE DATA - replace with real MAC information.
+
+MAC timings: Monday to Friday, 10 AM to 4 PM.
+
+To book, log in, pick a free slot and wait for admin approval.

@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="api.js"></script>
+<h1>Admin</h1> <button onclick="logout()">Log out</button>
+<p id="alerts"></p>
+<section><h2>Pending approvals</h2><div id="pending"></div></section>
+<section><h2>Add doctor</h2><form id="doc"><input name="name" placeholder="Name"> <input name="email" placeholder="Email"> <input name="password" type="password" placeholder="Temporary password"></form><button onclick="send('doctor','doc')">Add</button></section>
+<section><h2>Add 15 minute slots</h2><form id="slot"><select name="doctor_id" class="docs"></select> <input type="datetime-local" name="start"> <input type="datetime-local" name="end"></form><button onclick="send('slots','slot')">Create</button></section>
+<section><h2>Walk-in</h2><form id="walk"><input name="name" placeholder="Patient name"> <select name="doctor_id" class="docs"></select> <input name="reason" placeholder="Reason"></form><button onclick="send('walkin','walk')">Add</button></section>
+<section><h2>Counts by status</h2><div id="counts"></div></section>
+<script src="admin.js"></script>

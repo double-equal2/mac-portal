@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="api.js"></script>
+<h1>SMVDU MAC Portal</h1>
+<section><input id="email" type="email" placeholder="College email"> <input id="pass" type="password" placeholder="Password">
+<button onclick="go('in')">Log in</button> <button onclick="go('up')">Sign up</button></section>
+<script>
+init();
+async function go(mode) {
+  const creds = {email: $("email").value, password: $("pass").value};
+  const {error} = mode === "in" ? await sb.auth.signInWithPassword(creds) : await sb.auth.signUp(creds);
+  if (error) return alert(error.message);
+  if (mode === "up") return alert("Check your email, then log in");
+  const me = await api("/me");
+  location.href = me.role.toLowerCase() + ".html";
+}
+</script>
