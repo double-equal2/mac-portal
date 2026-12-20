@@ -5,8 +5,11 @@ from supabase_client import db
 
 ACTIVE = ["PENDING_APPROVAL", "APPROVED"]
 IST = timezone(timedelta(hours=5, minutes=30))
-now = lambda: datetime.now(timezone.utc)
-when = lambda text: datetime.fromisoformat(text)
+def now():
+    return datetime.now(timezone.utc)
+
+def when(text):
+    return datetime.fromisoformat(text)
 
 def expire_old():
     db.table("appointments").update({"status": "EXPIRED"}).eq("status", "PENDING_APPROVAL").lt("hold_expires_at", now().isoformat()).execute()
