@@ -3,146 +3,549 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin Operations — SMVDU MAC</title>
+  <title>Admin Dashboard — SMVDU MAC</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="api.js"></script>
 </head>
 <body>
-  <div class="shell">
-    <header class="topbar">
-      <div class="topbar-meta">
+  <div class="app-frame">
+    <div id="drawerBackdrop" class="drawer-backdrop" onclick="toggleSidebar(false)"></div>
+
+    <aside id="appSidebar" class="sidebar" aria-label="Admin navigation">
+      <div class="sidebar-head">
         <a href="admin.html" class="brand">
           <img src="smvdu-logo.png" alt="SMVDU Emblem" class="brand-logo">
-          <span>SMVDU MAC Portal</span>
+          <span>MAC Admin</span>
         </a>
-        <span class="pill pill-dark">Admin</span>
+        <button type="button" class="btn btn-topbar btn-sm sidebar-close" onclick="toggleSidebar(false)">Close</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-tab="dashboard" data-label="Admin Dashboard" onclick="switchPanelView('dashboard')">
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="emergency" data-label="Emergency &amp; Ambulance Dispatch" onclick="switchPanelView('emergency')">
+          <span>Emergency &amp; Dispatch</span>
+          <span class="nav-badge" id="navAmbCount">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="approvals" data-label="Approvals &amp; Assign Doctor" onclick="switchPanelView('approvals')">
+          <span>Approvals &amp; Visits</span>
+          <span class="nav-badge" id="navPendingCount">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="doctors" data-label="Doctors, Students &amp; Timings" onclick="switchPanelView('doctors')">
+          <span>Users &amp; Schedules</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="medicines" data-label="Medicine Availability &amp; Requests" onclick="switchPanelView('medicines')">
+          <span>Medicine Availability</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="fines" data-label="Ambulance Misuse Fines" onclick="switchPanelView('fines')">
+          <span>Student Fines</span>
+          <span class="nav-badge" id="navFinesCount">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="complaints" data-label="Student Complaints" onclick="switchPanelView('complaints')">
+          <span>Complaints</span>
+          <span class="nav-badge" id="navCompCount">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="notifications" data-label="Send Student Notifications" onclick="switchPanelView('notifications')">
+          <span>Send Notifications</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
         <span id="connPill" class="pill pill-warn">Connecting</span>
+        <span>MAC Control Center · IST</span>
       </div>
-      <div class="topbar-actions">
-        <button type="button" id="themeBtn" class="btn btn-topbar btn-sm" onclick="toggleTheme()">Dark</button>
-        <button type="button" class="btn btn-topbar btn-sm" onclick="logout()">Log out</button>
-      </div>
-    </header>
+    </aside>
 
-    <section class="hero">
-      <div>
-        <div class="eyebrow">Operations &amp; Scheduling · Asia/Kolkata</div>
-        <h1>MAC Control Center</h1>
-        <p class="subtitle">Approve student requests, publish doctor slots, register walk-ins, and monitor safety alerts.</p>
-      </div>
-    </section>
-
-    <div id="alerts" class="stack" style="margin-bottom:16px;"></div>
-    <section id="counts" class="kpi-grid" aria-label="Appointment counts by status"></section>
-
-    <main class="bento">
-      <section class="card span-7">
-        <div class="card-head">
+    <div class="main-col">
+      <header class="main-header">
+        <div class="topbar-meta">
+          <button type="button" class="menu-btn" onclick="toggleSidebar(true)">Menu</button>
           <div>
-            <h2>Pending Approvals</h2>
-            <p class="card-desc">Student slot holds expire automatically after 24h or at slot start.</p>
+            <div class="eyebrow">Operations &amp; Scheduling · Asia/Kolkata</div>
+            <strong id="activeViewTitle" style="font-size:1.05rem;">Admin Dashboard</strong>
           </div>
-          <span class="pill pill-warn" id="pendingBadge">0 pending</span>
         </div>
-        <div id="pending" class="stack">
-          <div class="empty">No pending approvals.</div>
+        <div class="topbar-actions">
+          <button type="button" id="themeBtn" class="btn btn-ghost btn-sm" onclick="toggleTheme()">Dark</button>
+          <button type="button" class="btn btn-dark btn-sm" onclick="logout()">Log out</button>
         </div>
-      </section>
+      </header>
 
-      <section class="card span-5">
-        <div class="card-head">
-          <div>
-            <h2>Walk-in Registration</h2>
-            <p class="card-desc">Directly creates an approved walk-in visit.</p>
-          </div>
-          <span class="pill pill-ok">Auto-approved</span>
-        </div>
-        <form id="walk" onsubmit="event.preventDefault(); send('walkin', 'walk', 'Walk-in registered');">
-          <div class="field">
-            <label for="walkName">Patient Name</label>
-            <input id="walkName" name="name" placeholder="Student / visitor name" required>
-          </div>
-          <div class="field">
-            <label for="walkDoc">Assigned Doctor</label>
-            <select id="walkDoc" name="doctor_id" class="docs" required>
-              <option value="">No doctors loaded</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="walkReason">Reason for Visit</label>
-            <input id="walkReason" name="reason" placeholder="Reason for walk-in visit" required>
-          </div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">Register Walk-in</button>
-        </form>
-      </section>
+      <main class="main-body">
+        <div id="alerts" class="stack" style="margin-bottom:16px;"></div>
 
-      <section class="card span-6">
-        <div class="card-head">
-          <div>
-            <h2>Generate 15-Minute Slots</h2>
-            <p class="card-desc">Creates bookable IST intervals between start and end.</p>
+        <!-- Dashboard Overview Hub -->
+        <div data-section="dashboard">
+          <div class="dash-tiles" aria-label="Admin quick actions">
+            <button type="button" class="dash-tile" onclick="switchPanelView('emergency')">
+              <div class="dash-tile-top"><span class="pill pill-danger">Priority</span></div>
+              <h3>Emergency &amp; Ambulance</h3>
+              <p>Dispatch ambulances, review locations, and fine misuse.</p>
+              <span class="dash-tile-cta">Open Dispatch &rarr;</span>
+            </button>
+            <button type="button" class="dash-tile" onclick="switchPanelView('approvals')">
+              <div class="dash-tile-top"><span class="pill pill-warn">Queue</span></div>
+              <h3>Approvals &amp; Assign Doctor</h3>
+              <p>Assign doctors to requests, register walk-ins, handle reschedules.</p>
+              <span class="dash-tile-cta">Open Approvals &rarr;</span>
+            </button>
+            <button type="button" class="dash-tile" onclick="switchPanelView('doctors')">
+              <div class="dash-tile-top"><span class="pill">Roster</span></div>
+              <h3>Doctors, Students &amp; Slots</h3>
+              <p>Add users, import doctors CSV, publish timings, approve leaves.</p>
+              <span class="dash-tile-cta">Manage Roster &rarr;</span>
+            </button>
+            <button type="button" class="dash-tile" onclick="switchPanelView('medicines')">
+              <div class="dash-tile-top"><span class="pill pill-ok">Pharmacy</span></div>
+              <h3>Medicine Availability</h3>
+              <p>Manage MAC stock and review Doctor &amp; Student medicine requests.</p>
+              <span class="dash-tile-cta">Open Pharmacy &rarr;</span>
+            </button>
+            <button type="button" class="dash-tile" onclick="switchPanelView('fines')">
+              <div class="dash-tile-top"><span class="pill pill-danger">Penalties</span></div>
+              <h3>Student Fines</h3>
+              <p>Impose fines on accounts for calling ambulances without need.</p>
+              <span class="dash-tile-cta">Manage Fines &rarr;</span>
+            </button>
+            <button type="button" class="dash-tile" onclick="switchPanelView('notifications')">
+              <div class="dash-tile-top"><span class="pill pill-brand">Broadcast</span></div>
+              <h3>Notify Students</h3>
+              <p>Send direct notices or campus announcements to students.</p>
+              <span class="dash-tile-cta">Send Notice &rarr;</span>
+            </button>
           </div>
-          <span class="pill mono">15m step</span>
-        </div>
-        <form id="slot" onsubmit="event.preventDefault(); send('slots', 'slot', 'Slots created');">
-          <div class="field">
-            <label for="slotDoc">Doctor</label>
-            <select id="slotDoc" name="doctor_id" class="docs" required>
-              <option value="">No doctors loaded</option>
-            </select>
-          </div>
-          <div class="field-grid">
-            <div class="field">
-              <label for="slotStart">Start (IST)</label>
-              <input id="slotStart" type="datetime-local" name="start" required>
-            </div>
-            <div class="field">
-              <label for="slotEnd">End (IST)</label>
-              <input id="slotEnd" type="datetime-local" name="end" required>
-            </div>
-          </div>
-          <button type="submit" class="btn btn-dark">Publish Slots</button>
-        </form>
-      </section>
 
-      <section class="card span-6">
-        <div class="card-head">
-          <div>
-            <h2>Provision Doctor Account</h2>
-            <p class="card-desc">Only administrators can create doctor profiles.</p>
-          </div>
-          <span class="pill">Admin only</span>
+          <section id="counts" class="kpi-grid" aria-label="Operations summary"></section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Today&apos;s Operations Snapshot</h2>
+                <p class="card-desc">Live ambulance requests, pending approvals, and doctor leave/reschedule queues.</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="switchPanelView('approvals')">Review Queue</button>
+            </div>
+            <div id="adminDashSnapshot" class="stack">
+              <div class="empty">UI Preview Mode — start FastAPI with .env to load live operational queue.</div>
+            </div>
+          </section>
         </div>
-        <form id="doc" onsubmit="event.preventDefault(); send('doctor', 'doc', 'Doctor account created');">
-          <div class="field-grid">
-            <div class="field">
-              <label for="docName">Doctor Name</label>
-              <input id="docName" name="name" placeholder="Dr. Full Name" required>
+
+        <div class="bento">
+          <!-- Emergency & Ambulance Dispatch -->
+          <section class="card span-7" data-section="emergency" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Emergency &amp; Ambulance Dispatch</h2>
+                <p class="card-desc">See where to dispatch ambulances, who requested them, or impose a misuse fine on the caller&apos;s account.</p>
+              </div>
+              <span class="pill pill-danger" id="ambBadge">0 requests</span>
             </div>
-            <div class="field">
-              <label for="docEmail">SMVDU Email</label>
-              <input id="docEmail" type="email" name="email" placeholder="doctor@smvdu.ac.in" required>
+            <div id="ambulancesList" class="stack">
+              <div class="empty">No ambulance requests right now.</div>
             </div>
-          </div>
-          <div class="field">
-            <label for="docPass">Temporary Password</label>
-            <div class="input-wrap">
-              <input id="docPass" name="password" type="password" minlength="6" placeholder="Minimum 6 characters" required>
-              <button type="button" class="pw-toggle" id="docPwToggle" onclick="toggleDocPw()">Show</button>
+          </section>
+
+          <section class="card span-5" data-section="emergency" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Urgent Health Reports</h2>
+                <p class="card-desc">Unacknowledged urgent student symptom alerts.</p>
+              </div>
+              <span class="pill pill-danger" id="urgentBadge">0 urgent</span>
             </div>
-          </div>
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-            <button type="submit" class="btn btn-dark">Add Doctor</button>
-            <button type="button" id="importCsvBtn" class="btn btn-primary" onclick="triggerDoctorCsv()">Import CSV</button>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="downloadDoctorCsvTemplate()">Sample CSV</button>
-          </div>
-          <input type="file" id="docCsvFile" accept=".csv,text/csv" hidden onchange="handleDoctorCsv(this)">
-          <p class="item-sub" style="margin-top:8px;">CSV columns required: <span class="mono">name,email,password</span> (min 6-char password).</p>
-          <div id="docImportResult" class="banner" hidden style="margin-top:10px;"></div>
-        </form>
-      </section>
-    </main>
+            <div id="urgentReportsList" class="stack">
+              <div class="empty">No unacknowledged urgent reports.</div>
+            </div>
+          </section>
+
+          <!-- Approvals & Assign Doctor -->
+          <section class="card span-7" data-section="approvals" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Pending Requests &amp; Doctor Assignment</h2>
+                <p class="card-desc">Assign or change the doctor (and optional slot), then approve or reject.</p>
+              </div>
+              <span class="pill pill-warn" id="pendingBadge">0 pending</span>
+            </div>
+            <div id="pending" class="stack">
+              <div class="empty">No pending approvals.</div>
+            </div>
+          </section>
+
+          <section class="card span-5" data-section="approvals" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Walk-in Registration</h2>
+                <p class="card-desc">Directly creates an approved walk-in visit with an assigned doctor.</p>
+              </div>
+              <span class="pill pill-ok">Auto-approved</span>
+            </div>
+            <form id="walk" onsubmit="event.preventDefault(); send('walkin', 'walk', 'Walk-in registered');">
+              <div class="field">
+                <label for="walkName">Patient Name</label>
+                <input id="walkName" name="name" placeholder="Student / visitor name" required>
+              </div>
+              <div class="field">
+                <label for="walkDoc">Assigned Doctor</label>
+                <select id="walkDoc" name="doctor_id" class="docs" required>
+                  <option value="">No doctors loaded</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="walkReason">Reason for Visit</label>
+                <input id="walkReason" name="reason" placeholder="Reason for walk-in visit" required>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Register Walk-in</button>
+            </form>
+          </section>
+
+          <section class="card span-7" data-section="approvals" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Active Approved Visits</h2>
+                <p class="card-desc">Reassign doctor or mark visits completed, no-show, or cancelled.</p>
+              </div>
+              <span class="pill" id="activeBadge">0 active</span>
+            </div>
+            <div id="activeVisits" class="stack">
+              <div class="empty">No active approved visits.</div>
+            </div>
+          </section>
+
+          <section class="card span-5" data-section="approvals" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Doctor Reschedule Requests</h2>
+                <p class="card-desc">Requests from doctors to move an assigned appointment.</p>
+              </div>
+              <span class="pill pill-brand" id="reschedBadge">0 pending</span>
+            </div>
+            <div id="rescheduleList" class="stack">
+              <div class="empty">No doctor reschedule requests.</div>
+            </div>
+          </section>
+
+          <section class="card span-12" data-section="approvals" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Recent Status Audit Trail</h2>
+                <p class="card-desc">Non-clinical operational transitions.</p>
+              </div>
+              <span class="pill mono">Audit</span>
+            </div>
+            <div id="historyList" class="stack">
+              <div class="empty">No recent transitions logged.</div>
+            </div>
+          </section>
+
+          <!-- Doctors, Students & Timings -->
+          <section class="card span-6" data-section="doctors" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Provision Doctor Account</h2>
+                <p class="card-desc">Add one doctor at a time or import an entire roster from CSV.</p>
+              </div>
+              <span class="pill">Admin only</span>
+            </div>
+            <form id="doc" onsubmit="event.preventDefault(); send('doctor', 'doc', 'Doctor account created');">
+              <div class="field-grid">
+                <div class="field">
+                  <label for="docName">Doctor Name</label>
+                  <input id="docName" name="name" placeholder="Dr. Full Name" required>
+                </div>
+                <div class="field">
+                  <label for="docEmail">SMVDU Email</label>
+                  <input id="docEmail" type="email" name="email" placeholder="doctor@smvdu.ac.in" required>
+                </div>
+              </div>
+              <div class="field">
+                <label for="docPass">Temporary Password</label>
+                <div class="input-wrap">
+                  <input id="docPass" name="password" type="password" minlength="6" placeholder="Minimum 6 characters" required>
+                  <button type="button" class="pw-toggle" id="docPwToggle" onclick="toggleDocPw()">Show</button>
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+                <button type="submit" class="btn btn-dark">Add Doctor</button>
+                <button type="button" id="importCsvBtn" class="btn btn-primary" onclick="triggerDoctorCsv()">Import CSV</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="downloadDoctorCsvTemplate()">Sample CSV</button>
+              </div>
+              <input type="file" id="docCsvFile" accept=".csv,text/csv" hidden onchange="handleDoctorCsv(this)">
+              <p class="item-sub" style="margin-top:8px;">CSV columns required: <span class="mono">name,email,password</span> (min 6-char password).</p>
+              <div id="docImportResult" class="banner" hidden style="margin-top:10px;"></div>
+            </form>
+          </section>
+
+          <section class="card span-6" data-section="doctors" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Provision Student Account</h2>
+                <p class="card-desc">Add an @smvdu.ac.in student account directly from MAC Admin.</p>
+              </div>
+              <span class="pill pill-ok">Student</span>
+            </div>
+            <form id="stuForm" onsubmit="event.preventDefault(); addStudentAccount();">
+              <div class="field-grid">
+                <div class="field">
+                  <label for="stuName">Student Name</label>
+                  <input id="stuName" name="name" placeholder="Full name" required>
+                </div>
+                <div class="field">
+                  <label for="stuEmail">SMVDU Email</label>
+                  <input id="stuEmail" type="email" name="email" placeholder="student@smvdu.ac.in" required>
+                </div>
+                <div class="field">
+                  <label for="stuDob">Date of Birth (optional)</label>
+                  <input id="stuDob" type="date" name="dob">
+                </div>
+                <div class="field">
+                  <label for="stuGender">Gender (optional)</label>
+                  <select id="stuGender" name="gender">
+                    <option value="">Not specified</option>
+                    <option value="FEMALE">Female</option>
+                    <option value="MALE">Male</option>
+                    <option value="OTHER">Other</option>
+                    <option value="PREFER_NOT_TO_SAY">Prefer not to say</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="stuHostel">Hostel (optional)</label>
+                  <input id="stuHostel" name="hostel" placeholder="Hostel name or Day Scholar">
+                </div>
+                <div class="field">
+                  <label for="stuPass">Temporary Password</label>
+                  <div class="input-wrap">
+                    <input id="stuPass" name="password" type="password" minlength="6" placeholder="Minimum 6 characters" required>
+                    <button type="button" class="pw-toggle" id="stuPwToggle" onclick="toggleStuPw()">Show</button>
+                  </div>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Add Student</button>
+            </form>
+          </section>
+
+          <section class="card span-6" data-section="doctors" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Assign Doctor Timings (Slots)</h2>
+                <p class="card-desc">Publish bookable IST consultation intervals for a doctor.</p>
+              </div>
+              <span class="pill mono">IST slots</span>
+            </div>
+            <form id="slot" onsubmit="event.preventDefault(); send('slots', 'slot', 'Slots published');">
+              <div class="field-grid">
+                <div class="field">
+                  <label for="slotDoc">Doctor</label>
+                  <select id="slotDoc" name="doctor_id" class="docs" required>
+                    <option value="">No doctors loaded</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="slotMins">Slot Duration</label>
+                  <select id="slotMins" name="slot_minutes">
+                    <option value="15" selected>15 minutes (default)</option>
+                    <option value="10">10 minutes</option>
+                    <option value="20">20 minutes</option>
+                    <option value="30">30 minutes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="slotStart">Start (IST)</label>
+                  <input id="slotStart" type="datetime-local" name="start" required>
+                </div>
+                <div class="field">
+                  <label for="slotEnd">End (IST)</label>
+                  <input id="slotEnd" type="datetime-local" name="end" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-dark">Publish Slots</button>
+            </form>
+          </section>
+
+          <section class="card span-6" data-section="doctors" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Doctor Unavailability &amp; Leave</h2>
+                <p class="card-desc">Approve doctor leave requests or publish unavailability notices.</p>
+              </div>
+              <span class="pill pill-warn">Student alert</span>
+            </div>
+            <form id="leaveForm" onsubmit="event.preventDefault(); send('leave', 'leaveForm', 'Doctor unavailability posted');">
+              <div class="field-grid">
+                <div class="field">
+                  <label for="leaveDoc">Doctor</label>
+                  <select id="leaveDoc" name="doctor_id" class="docs" required>
+                    <option value="">No doctors loaded</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="leaveReason">Reason / Notice</label>
+                  <input id="leaveReason" name="reason" placeholder="e.g., Medical conference / On leave" required>
+                </div>
+                <div class="field">
+                  <label for="leaveStart">Unavailable From (IST)</label>
+                  <input id="leaveStart" type="datetime-local" name="starts_at" required>
+                </div>
+                <div class="field">
+                  <label for="leaveEnd">Unavailable Until (IST)</label>
+                  <input id="leaveEnd" type="datetime-local" name="ends_at" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-dark">Publish Leave Notice</button>
+            </form>
+            <div id="leavesList" class="stack" style="margin-top:14px;"></div>
+          </section>
+
+          <!-- Medicine Availability -->
+          <section class="card span-6" data-section="medicines" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Medicine Availability (MAC Stock)</h2>
+                <p class="card-desc">Add medicines available in the MAC and update stock availability.</p>
+              </div>
+              <span class="pill pill-ok" id="medStockBadge">0 listed</span>
+            </div>
+            <form id="medForm" onsubmit="event.preventDefault(); addMedicine();">
+              <div class="field-grid">
+                <div class="field">
+                  <label for="medName">Medicine Name</label>
+                  <input id="medName" name="name" placeholder="e.g., Paracetamol" required>
+                </div>
+                <div class="field">
+                  <label for="medStrength">Strength / Form</label>
+                  <input id="medStrength" name="strength" placeholder="e.g., 500mg Tablet">
+                </div>
+                <div class="field">
+                  <label for="medQty">Stock Quantity</label>
+                  <input id="medQty" name="stock_qty" type="number" min="0" value="50" required>
+                </div>
+                <div class="field" style="justify-content:flex-end;">
+                  <label class="check-row" style="padding-bottom:8px;">
+                    <input type="checkbox" id="medAvail" name="available" checked>
+                    Currently available in MAC
+                  </label>
+                </div>
+              </div>
+              <div class="field">
+                <label for="medNotes">Notes (optional)</label>
+                <input id="medNotes" name="notes" placeholder="Storage or dispensing notes">
+              </div>
+              <button type="submit" class="btn btn-primary">Add Medicine</button>
+            </form>
+            <div id="medicinesList" class="stack" style="margin-top:14px;">
+              <div class="empty">No medicines added yet.</div>
+            </div>
+          </section>
+
+          <section class="card span-6" data-section="medicines" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Medicine Requests (Doctor &amp; Student)</h2>
+                <p class="card-desc">Requests tagged clearly by Doctor vs Student requester role.</p>
+              </div>
+              <span class="pill pill-brand" id="medReqBadge">0 requests</span>
+            </div>
+            <div id="medRequestsList" class="stack">
+              <div class="empty">No medicine requests yet.</div>
+            </div>
+          </section>
+
+          <!-- Student Fines (Ambulance Misuse) -->
+          <section class="card span-5" data-section="fines" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Impose Ambulance Misuse Fine</h2>
+                <p class="card-desc">Fine the student account that requested an ambulance without medical need.</p>
+              </div>
+              <span class="pill pill-danger">Fine policy</span>
+            </div>
+            <form id="fineForm" onsubmit="event.preventDefault(); submitFineForm();">
+              <div class="field">
+                <label for="fineStudent">Student Account</label>
+                <select id="fineStudent" name="student_id" class="students-select" required>
+                  <option value="">No students loaded</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fineAmount">Fine Amount (INR)</label>
+                <input id="fineAmount" name="amount" type="number" min="1" step="1" placeholder="e.g., 500" required>
+              </div>
+              <div class="field">
+                <label for="fineReason">Reason</label>
+                <textarea id="fineReason" name="reason" placeholder="Describe why the ambulance call was flagged as unnecessary..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-danger" style="width:100%;">Impose Fine</button>
+            </form>
+          </section>
+
+          <section class="card span-7" data-section="fines" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Fines Ledger</h2>
+                <p class="card-desc">Track unpaid, paid, or waived ambulance misuse fines.</p>
+              </div>
+              <span class="pill pill-danger" id="finesBadge">0 unpaid</span>
+            </div>
+            <div id="finesList" class="stack">
+              <div class="empty">No fines imposed yet.</div>
+            </div>
+          </section>
+
+          <!-- Complaints -->
+          <section class="card span-12" data-section="complaints" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Student Complaints</h2>
+                <p class="card-desc">Track and resolve complaints registered by students.</p>
+              </div>
+              <span class="pill" id="compBadge">0 open</span>
+            </div>
+            <div id="complaintsList" class="stack">
+              <div class="empty">No student complaints registered.</div>
+            </div>
+          </section>
+
+          <!-- Send Notifications -->
+          <section class="card span-12" data-section="notifications" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Send Notification to Students</h2>
+                <p class="card-desc">Delivered straight to students&apos; Notifications panel.</p>
+              </div>
+              <span class="pill pill-brand">Direct alert</span>
+            </div>
+            <form id="notifyForm" onsubmit="event.preventDefault(); sendStudentNotification();">
+              <div class="field">
+                <label class="check-row">
+                  <input type="checkbox" id="notifyAll" name="send_to_all" onchange="toggleNotifyTarget()">
+                  Send to all registered students
+                </label>
+              </div>
+              <div id="notifyTargetWrap" class="field">
+                <label for="notifyStudent">Recipient Student</label>
+                <select id="notifyStudent" name="recipient_id" class="students-select">
+                  <option value="">No students loaded</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="notifyTitle">Notification Title</label>
+                <input id="notifyTitle" name="title" placeholder="e.g., Doctor schedule update or camp notice" required>
+              </div>
+              <div class="field">
+                <label for="notifyBody">Message</label>
+                <textarea id="notifyBody" name="body" placeholder="Write the announcement or student update..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Send Notification</button>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
   </div>
   <script src="admin.js"></script>
 </body>

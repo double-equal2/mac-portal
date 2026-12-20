@@ -3,166 +3,445 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Student Portal — SMVDU MAC</title>
+  <title>Student Dashboard — SMVDU MAC</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="api.js"></script>
 </head>
 <body>
-  <div class="shell">
-    <header class="topbar">
-      <div class="topbar-meta">
+  <div class="app-frame">
+    <div id="drawerBackdrop" class="drawer-backdrop" onclick="toggleSidebar(false)"></div>
+
+    <aside id="appSidebar" class="sidebar" aria-label="Student navigation">
+      <div class="sidebar-head">
         <a href="student.html" class="brand">
           <img src="smvdu-logo.png" alt="SMVDU Emblem" class="brand-logo">
-          <span>SMVDU MAC Portal</span>
+          <span>MAC Student</span>
         </a>
-        <span class="pill pill-dark">Student</span>
+        <button type="button" class="btn btn-topbar btn-sm sidebar-close" onclick="toggleSidebar(false)">Close</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-tab="dashboard" data-label="Student Dashboard" onclick="switchPanelView('dashboard')">
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="book" data-label="Book &amp; My Appointments" onclick="switchPanelView('book')">
+          <span>Book &amp; Visits</span>
+          <span class="nav-badge" id="navActiveCount">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="notifications" data-label="Notifications &amp; Doctor Availability" onclick="switchPanelView('notifications')">
+          <span>Notifications</span>
+          <span class="nav-badge" id="navUnreadCount">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="records" data-label="Prescriptions &amp; Revisits" onclick="switchPanelView('records')">
+          <span>Prescriptions &amp; Revisits</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="medicines" data-label="Medicine Availability" onclick="switchPanelView('medicines')">
+          <span>Medicine Availability</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="emergency" data-label="Emergency &amp; Ambulance" onclick="switchPanelView('emergency')">
+          <span>Emergency &amp; Ambulance</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="complaints" data-label="Complaints" onclick="switchPanelView('complaints')">
+          <span>Complaints</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="fines" data-label="Fines &amp; Dues" onclick="switchPanelView('fines')">
+          <span>Fines &amp; Dues</span>
+          <span class="nav-badge" id="navFinesCount">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="ask" data-label="Ask MAC Assistant" onclick="switchPanelView('ask')">
+          <span>Ask MAC</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
         <span id="connPill" class="pill pill-warn">Connecting</span>
+        <span id="welcomeSub" style="word-break:break-word;">Student Workspace · IST</span>
       </div>
-      <div class="topbar-actions">
-        <button type="button" class="btn btn-danger btn-sm" onclick="emergency()">Emergency</button>
-        <button type="button" id="themeBtn" class="btn btn-topbar btn-sm" onclick="toggleTheme()">Dark</button>
-        <button type="button" class="btn btn-topbar btn-sm" onclick="logout()">Log out</button>
-      </div>
-    </header>
+    </aside>
 
-    <section class="hero">
-      <div>
-        <div class="eyebrow">Student Workspace · Asia/Kolkata</div>
-        <h1>Health &amp; Appointments</h1>
-        <p id="welcomeSub" class="subtitle">
-          Book published 15-minute MAC slots, follow consultation records, and report urgent issues.
-        </p>
-      </div>
-    </section>
-
-    <section class="kpi-grid" aria-label="Student summary">
-      <div class="kpi-card">
-        <div class="kpi-label">Active Bookings</div>
-        <div class="kpi-value mono" id="kpiActive">0 / 2</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Open Slots (7d)</div>
-        <div class="kpi-value mono" id="kpiSlots">0</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Past Consultations</div>
-        <div class="kpi-value mono" id="kpiDone">0</div>
-      </div>
-    </section>
-
-    <main class="bento">
-      <section id="profileBox" class="card span-12" hidden>
-        <div class="card-head">
+    <div class="main-col">
+      <header class="main-header">
+        <div class="topbar-meta">
+          <button type="button" class="menu-btn" onclick="toggleSidebar(true)">Menu</button>
           <div>
-            <h2>Complete your student profile</h2>
-            <p class="card-desc">Required once before booking appointments or accessing Ask MAC.</p>
+            <div class="eyebrow">Student Workspace · Asia/Kolkata</div>
+            <strong id="activeViewTitle" style="font-size:1.05rem;">Student Dashboard</strong>
           </div>
-          <span class="pill pill-warn">Action required</span>
         </div>
-        <form id="profile" onsubmit="event.preventDefault(); saveProfile();">
-          <div class="field-grid">
-            <div class="field">
-              <label for="profName">Full Name</label>
-              <input id="profName" name="name" placeholder="Your full name" required>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-danger btn-sm" onclick="emergency()">Emergency &amp; Ambulance</button>
+          <button type="button" id="themeBtn" class="btn btn-ghost btn-sm" onclick="toggleTheme()">Dark</button>
+          <button type="button" class="btn btn-dark btn-sm" onclick="logout()">Log out</button>
+        </div>
+      </header>
+
+      <main class="main-body">
+        <!-- Onboarding profile -->
+        <section id="profileBox" class="card" hidden style="margin-bottom:18px;">
+          <div class="card-head">
+            <div>
+              <h2>Complete your student profile</h2>
+              <p class="card-desc">Required once before booking appointments or accessing Ask MAC.</p>
+            </div>
+            <span class="pill pill-warn">Action required</span>
+          </div>
+          <form id="profile" onsubmit="event.preventDefault(); saveProfile();">
+            <div class="field-grid">
+              <div class="field">
+                <label for="profName">Full Name</label>
+                <input id="profName" name="name" placeholder="Your full name" required>
+              </div>
+              <div class="field">
+                <label for="profDob">Date of Birth</label>
+                <input id="profDob" name="dob" type="date" required>
+              </div>
+              <div class="field">
+                <label for="profGender">Gender</label>
+                <select id="profGender" name="gender" required>
+                  <option value="FEMALE">Female</option>
+                  <option value="MALE">Male</option>
+                  <option value="OTHER">Other</option>
+                  <option value="PREFER_NOT_TO_SAY">Prefer not to say</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="profHostel">Hostel</label>
+                <input id="profHostel" name="hostel" placeholder="Hostel name or Day Scholar" required>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Save profile</button>
+          </form>
+        </section>
+
+        <!-- Dashboard Overview Hub -->
+        <div data-section="dashboard">
+          <div class="dash-tiles" aria-label="Quick actions">
+            <button type="button" class="dash-tile" onclick="switchPanelView('book')">
+              <div class="dash-tile-top"><span class="pill pill-ok">7-Day Window</span></div>
+              <h3>Book Consultation</h3>
+              <p>Pick a doctor, date, and free 15-min IST slot.</p>
+              <span class="dash-tile-cta">Open Booking &rarr;</span>
+            </button>
+            <button type="button" class="dash-tile" onclick="switchPanelView('emergency')">
+              <div class="dash-tile-top"><span class="pill pill-danger">Priority</span></div>
+              <h3>Emergency &amp; Ambulance</h3>
+              <p>Call MAC or dispatch an ambulance for yourself or someone else.</p>
+              <span class="dash-tile-cta">Open Emergency &rarr;</span>
+            </button>
+            <button type="button" class="dash-tile" onclick="switchPanelView('records')">
+              <div class="dash-tile-top"><span class="pill">Clinical</span></div>
+              <h3>Prescriptions &amp; Revisits</h3>
+              <p>View advised medicines, doctor notes, and book follow-ups.</p>
+              <span class="dash-tile-cta">View Records &rarr;</span>
+            </button>
+            <button type="button" class="dash-tile" onclick="switchPanelView('medicines')">
+              <div class="dash-tile-top"><span class="pill pill-brand">Pharmacy</span></div>
+              <h3>Medicine Availability</h3>
+              <p>Check MAC stock or request a medicine to be procured.</p>
+              <span class="dash-tile-cta">Check Medicines &rarr;</span>
+            </button>
+            <button type="button" class="dash-tile" onclick="switchPanelView('notifications')">
+              <div class="dash-tile-top"><span class="pill pill-warn">Alerts</span></div>
+              <h3>Doctor Availability &amp; Notices</h3>
+              <p>See doctor leave periods, visit approvals, and fine alerts.</p>
+              <span class="dash-tile-cta">View Notices &rarr;</span>
+            </button>
+            <button type="button" class="dash-tile" onclick="switchPanelView('fines')">
+              <div class="dash-tile-top"><span class="pill pill-danger">Dues</span></div>
+              <h3>Fines &amp; Support</h3>
+              <p>Check ambulance misuse fines or register a complaint.</p>
+              <span class="dash-tile-cta">Open Fines &rarr;</span>
+            </button>
+          </div>
+
+          <section class="kpi-grid" aria-label="Student live facts">
+            <div class="kpi-card">
+              <div class="kpi-label">Active Bookings</div>
+              <div class="kpi-value mono" id="kpiActive">0 / 2</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Open Slots (7d)</div>
+              <div class="kpi-value mono" id="kpiSlots">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Unread Alerts &amp; Leaves</div>
+              <div class="kpi-value mono" id="kpiAlerts">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Revisits Due</div>
+              <div class="kpi-value mono" id="kpiRevisits">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Unpaid Fines</div>
+              <div class="kpi-value mono" id="kpiFines">INR 0</div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Today&apos;s Snapshot</h2>
+                <p class="card-desc">Your latest notifications, upcoming appointments, and any active fines.</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="switchPanelView('book')">New Booking</button>
+            </div>
+            <div id="dashSnapshot" class="stack">
+              <div class="empty">UI Preview Mode — connect FastAPI + .env to load live student activity.</div>
+            </div>
+          </section>
+        </div>
+
+        <div class="bento">
+          <!-- Book & Appointments -->
+          <section id="secBook" class="card span-6" data-section="book" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Request Doctor Appointment</h2>
+                <p class="card-desc">Choose a doctor and date to see exact available IST times.</p>
+              </div>
+              <span class="pill">7-day window</span>
+            </div>
+            <form id="booking" onsubmit="event.preventDefault(); book();">
+              <div class="field-grid">
+                <div class="field">
+                  <label for="slotDoctor">Doctor</label>
+                  <select id="slotDoctor" onchange="refreshSlotFilters()">
+                    <option value="">All available doctors</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="slotDate">Preferred Date (IST)</label>
+                  <input id="slotDate" type="date" onchange="refreshSlotFilters()">
+                </div>
+              </div>
+              <div class="field">
+                <label for="slots">Available Time Slots</label>
+                <div id="slotChips" class="slot-grid" role="group" aria-label="Available appointment times"></div>
+                <select name="slot_id" id="slots" onchange="syncSlotChip(this.value)">
+                  <option value="">No free slots for selection</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="bookReason">Reason for Visit</label>
+                <input id="bookReason" name="reason" placeholder="Symptoms, checkup, or revisit note" required>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Request Appointment</button>
+            </form>
+          </section>
+
+          <section id="secAppointments" class="card span-6" data-section="book" hidden>
+            <div class="card-head">
+              <div>
+                <h2>My Appointments</h2>
+                <p class="card-desc">Cancel pending or approved visits up to 2 hours before start.</p>
+              </div>
+              <span class="pill mono" id="apptCount">0 total</span>
+            </div>
+            <div id="list" class="stack">
+              <div class="empty">No appointments loaded yet.</div>
+            </div>
+          </section>
+
+          <!-- Notifications -->
+          <section id="secNotifications" class="card span-12" data-section="notifications" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Notifications &amp; Doctor Availability</h2>
+                <p class="card-desc">Doctor leave periods, approval updates, revisit reminders, and fine notices.</p>
+              </div>
+              <span class="pill pill-brand" id="unreadBadge">0 unread</span>
+            </div>
+            <div id="notificationsList" class="stack">
+              <div class="empty">No notifications or doctor unavailability alerts yet.</div>
+            </div>
+          </section>
+
+          <!-- Prescriptions & Revisits -->
+          <section id="secRecords" class="card span-12" data-section="records" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Prescriptions, Clinical Notes &amp; Revisits</h2>
+                <p class="card-desc">Check diagnoses, medicines, and book recommended follow-up visits.</p>
+              </div>
+              <span class="pill pill-ok">Medical records</span>
+            </div>
+            <div id="recordsList" class="stack">
+              <div class="empty">No completed consultations or prescriptions yet.</div>
+            </div>
+          </section>
+
+          <!-- Medicine Availability -->
+          <section id="secMedicines" class="card span-6" data-section="medicines" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Available Medicines at MAC</h2>
+                <p class="card-desc">Live stock status of medicines currently stocked in the MAC pharmacy.</p>
+              </div>
+              <span class="pill pill-ok" id="medAvailBadge">0 available</span>
             </div>
             <div class="field">
-              <label for="profDob">Date of Birth</label>
-              <input id="profDob" name="dob" type="date" required>
+              <label for="medSearch">Search medicines</label>
+              <input id="medSearch" placeholder="Filter by medicine name or strength..." oninput="renderMedicinesList()">
+            </div>
+            <div id="medicinesList" class="stack">
+              <div class="empty">No medicine inventory loaded yet.</div>
+            </div>
+          </section>
+
+          <section id="secMedRequest" class="card span-6" data-section="medicines" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Request a Medicine</h2>
+                <p class="card-desc">Ask MAC administration to stock or bring a needed medicine.</p>
+              </div>
+              <span class="pill pill-brand">Medicine request</span>
+            </div>
+            <form id="medReqForm" onsubmit="event.preventDefault(); submitMedicineRequest();">
+              <div class="field-grid">
+                <div class="field">
+                  <label for="medReqName">Medicine Name</label>
+                  <input id="medReqName" name="medicine_name" placeholder="e.g., ORS Sachet / Paracetamol" required>
+                </div>
+                <div class="field">
+                  <label for="medReqStrength">Strength / Form (optional)</label>
+                  <input id="medReqStrength" name="strength" placeholder="e.g., 500mg Tablet">
+                </div>
+              </div>
+              <div class="field">
+                <label for="medReqReason">Note / Prescription Reference</label>
+                <textarea id="medReqReason" name="reason" placeholder="Why this medicine is needed at MAC..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Send Medicine Request</button>
+            </form>
+            <div id="medRequestsList" class="stack" style="margin-top:14px;"></div>
+          </section>
+
+          <!-- Emergency & Ambulance -->
+          <section id="secEmergency" class="card span-6" data-section="emergency" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Emergency Service &amp; Ambulance</h2>
+                <p class="card-desc">Book an ambulance for yourself or someone else. Unnecessary calls may incur a MAC fine.</p>
+              </div>
+              <span class="pill pill-danger">Urgent dispatch</span>
+            </div>
+            <div id="emergencyPhoneBanner" class="banner banner-warn" style="margin-bottom:14px;">
+              Checking MAC emergency phone configuration...
+            </div>
+            <form id="ambulanceForm" onsubmit="event.preventDefault(); requestAmbulance();">
+              <div class="field">
+                <label for="ambFor">Who are you booking the ambulance for?</label>
+                <select id="ambFor" name="booking_for" onchange="toggleAmbulancePatient()">
+                  <option value="SELF">For Myself</option>
+                  <option value="SOMEONE_ELSE">For Someone Else</option>
+                </select>
+              </div>
+              <div id="ambPatientWrap" class="field" hidden>
+                <label for="ambPatientName">Patient Name (person needing help)</label>
+                <input id="ambPatientName" name="patient_name" placeholder="Full name of the student / patient">
+              </div>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="ambLocation">Campus Location / Hostel</label>
+                  <input id="ambLocation" name="location" placeholder="e.g., Vindhyachal Hostel Room 204" required>
+                </div>
+                <div class="field">
+                  <label for="ambPhone">Callback Phone</label>
+                  <input id="ambPhone" name="contact_phone" placeholder="10-digit mobile number" required>
+                </div>
+              </div>
+              <div class="field">
+                <label for="ambNotes">Emergency Details</label>
+                <textarea id="ambNotes" name="notes" placeholder="Describe condition or landmarks so responders reach fast..."></textarea>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                <button type="submit" class="btn btn-danger" style="flex:1;">Request Ambulance Now</button>
+                <button type="button" class="btn btn-ghost" onclick="emergency()">Call MAC Guidance</button>
+              </div>
+            </form>
+            <div id="ambulanceList" class="stack" style="margin-top:14px;"></div>
+          </section>
+
+          <section id="secReport" class="card span-6" data-section="emergency" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Report a Health Issue</h2>
+                <p class="card-desc">Symptom report to MAC doctors. Urgent flags go straight to the top.</p>
+              </div>
+              <span class="pill pill-danger">No AI triage</span>
             </div>
             <div class="field">
-              <label for="profGender">Gender</label>
-              <select id="profGender" name="gender" required>
-                <option value="FEMALE">Female</option>
-                <option value="MALE">Male</option>
-                <option value="OTHER">Other</option>
-                <option value="PREFER_NOT_TO_SAY">Prefer not to say</option>
-              </select>
+              <label for="issue">Describe your symptoms</label>
+              <textarea id="issue" placeholder="Describe what you are experiencing..."></textarea>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+              <label class="check-row">
+                <input type="checkbox" id="urg">
+                Mark as urgent
+              </label>
+              <button type="button" class="btn btn-dark" onclick="report()">Send Health Report</button>
+            </div>
+          </section>
+
+          <!-- Complaints -->
+          <section id="secComplaints" class="card span-12" data-section="complaints" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Register a Complaint</h2>
+                <p class="card-desc">Non-clinical service complaints or administrative queries to MAC staff.</p>
+              </div>
+              <span class="pill">Support ticket</span>
+            </div>
+            <form id="complaintForm" onsubmit="event.preventDefault(); submitComplaint();">
+              <div class="field">
+                <label for="compSubject">Subject</label>
+                <input id="compSubject" name="subject" placeholder="Short summary of your complaint" required>
+              </div>
+              <div class="field">
+                <label for="compBody">Complaint Details</label>
+                <textarea id="compBody" name="body" placeholder="Describe the issue clearly..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-dark">Submit Complaint</button>
+            </form>
+            <div id="complaintsList" class="stack" style="margin-top:14px;"></div>
+          </section>
+
+          <!-- Fines & Dues -->
+          <section id="secFines" class="card span-12" data-section="fines" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Fines &amp; Dues (Ambulance Policy)</h2>
+                <p class="card-desc">Fines imposed by MAC Administration if an ambulance was called without medical need.</p>
+              </div>
+              <span class="pill pill-danger" id="finesBadge">0 unpaid</span>
+            </div>
+            <div id="finesList" class="stack">
+              <div class="empty">No fines imposed on your account.</div>
+            </div>
+          </section>
+
+          <!-- Ask MAC -->
+          <section id="secAsk" class="card span-12" data-section="ask" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Ask MAC Assistant</h2>
+                <p class="card-desc">MAC timings, booking steps, and approved campus policies (18+).</p>
+              </div>
+              <span class="pill">RAG · Cited</span>
             </div>
             <div class="field">
-              <label for="profHostel">Hostel</label>
-              <input id="profHostel" name="hostel" placeholder="Hostel name or Day Scholar" required>
+              <label for="q">Question</label>
+              <div style="display:flex; gap:8px;">
+                <input id="q" placeholder="e.g., What are MAC consultation timings?">
+                <button type="button" class="btn btn-primary" onclick="ask()">Ask</button>
+              </div>
             </div>
-          </div>
-          <button type="submit" class="btn btn-primary">Save profile</button>
-        </form>
-      </section>
-
-      <section class="card span-5">
-        <div class="card-head">
-          <div>
-            <h2>Book a Consultation</h2>
-            <p class="card-desc">Max 2 active bookings, 1 per doctor.</p>
-          </div>
-          <span class="pill">7-day window</span>
+            <div id="ans" class="answer-box" hidden></div>
+          </section>
         </div>
-        <form id="booking" onsubmit="event.preventDefault(); book();">
-          <div class="field">
-            <label for="slots">Available Slot</label>
-            <select name="slot_id" id="slots">
-              <option value="">No slots loaded</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="bookReason">Reason for Visit</label>
-            <input id="bookReason" name="reason" placeholder="Brief symptom or checkup reason" required>
-          </div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">Request Appointment</button>
-        </form>
-      </section>
-
-      <section class="card span-7">
-        <div class="card-head">
-          <div>
-            <h2>My Appointments &amp; Records</h2>
-            <p class="card-desc">Cancellations allowed up to 2 hours before slot start.</p>
-          </div>
-          <span class="pill mono" id="apptCount">0 total</span>
-        </div>
-        <div id="list" class="stack">
-          <div class="empty">No appointments loaded yet.</div>
-        </div>
-      </section>
-
-      <section class="card span-6">
-        <div class="card-head">
-          <div>
-            <h2>Report a Health Issue</h2>
-            <p class="card-desc">Urgent reports jump to the top of doctor &amp; admin queues.</p>
-          </div>
-          <span class="pill pill-danger">No AI triage</span>
-        </div>
-        <div class="field">
-          <label for="issue">Describe your symptoms</label>
-          <textarea id="issue" placeholder="Describe what you are experiencing..."></textarea>
-        </div>
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
-          <label class="check-row">
-            <input type="checkbox" id="urg">
-            Mark as urgent
-          </label>
-          <button type="button" class="btn btn-dark" onclick="report()">Send Report</button>
-        </div>
-      </section>
-
-      <section class="card span-6">
-        <div class="card-head">
-          <div>
-            <h2>Ask MAC Assistant</h2>
-            <p class="card-desc">MAC timings, booking steps, and approved campus policies (18+).</p>
-          </div>
-          <span class="pill">RAG · Cited</span>
-        </div>
-        <div class="field">
-          <label for="q">Question</label>
-          <div style="display:flex; gap:8px;">
-            <input id="q" placeholder="e.g., What are MAC consultation timings?">
-            <button type="button" class="btn btn-primary" onclick="ask()">Ask</button>
-          </div>
-        </div>
-        <div id="ans" class="answer-box" hidden></div>
-      </section>
-    </main>
+      </main>
+    </div>
   </div>
   <script src="student.js"></script>
 </body>

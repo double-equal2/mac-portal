@@ -46,14 +46,45 @@ function setConnPill(connected, label) {
 function statusPill(status) {
   const s = String(status || "");
   const cls =
-    s === "APPROVED" || s === "COMPLETED"
+    s === "APPROVED" || s === "COMPLETED" || s === "PAID" || s === "RESOLVED" || s === "PROCURED"
       ? "pill-ok"
-      : s === "PENDING_APPROVAL"
+      : s === "PENDING_APPROVAL" || s === "PENDING" || s === "IN_PROGRESS" || s === "REQUESTED"
         ? "pill-warn"
-        : s === "REJECTED" || s === "NO_SHOW" || s === "URGENT"
+        : s === "REJECTED" ||
+            s === "NO_SHOW" ||
+            s === "URGENT" ||
+            s === "UNPAID" ||
+            s === "DISPATCH_REQUESTED" ||
+            s === "DISPATCHED" ||
+            s === "UNAVAILABLE"
           ? "pill-danger"
           : "";
   return `<span class="pill ${cls}">${esc(s.replaceAll("_", " "))}</span>`;
+}
+
+function toggleSidebar(forceOpen) {
+  const sbEl = $("appSidebar");
+  const bdEl = $("drawerBackdrop");
+  if (!sbEl || !bdEl) return;
+  const next = typeof forceOpen === "boolean" ? forceOpen : !sbEl.classList.contains("open");
+  sbEl.classList.toggle("open", next);
+  bdEl.classList.toggle("open", next);
+}
+
+function switchPanelView(tab) {
+  document.querySelectorAll(".nav-item[data-tab]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.tab === tab);
+  });
+  document.querySelectorAll("[data-section]").forEach((sec) => {
+    const sections = String(sec.dataset.section || "").split(/\s+/);
+    sec.hidden = !sections.includes(tab);
+  });
+  const activeNav = document.querySelector(`.nav-item[data-tab="${tab}"]`);
+  const titleEl = $("activeViewTitle");
+  if (activeNav && titleEl) {
+    titleEl.textContent = activeNav.dataset.label || "Dashboard";
+  }
+  toggleSidebar(false);
 }
 
 function showModal(title, bodyHtml, { confirmLabel, danger = false, onConfirm } = {}) {

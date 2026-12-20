@@ -3,113 +3,312 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Doctor Console — SMVDU MAC</title>
+  <title>Doctor Dashboard — SMVDU MAC</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="api.js"></script>
 </head>
 <body>
-  <div class="shell">
-    <header class="topbar">
-      <div class="topbar-meta">
+  <div class="app-frame">
+    <div id="drawerBackdrop" class="drawer-backdrop" onclick="toggleSidebar(false)"></div>
+
+    <aside id="appSidebar" class="sidebar" aria-label="Doctor navigation">
+      <div class="sidebar-head">
         <a href="doctor.html" class="brand">
           <img src="smvdu-logo.png" alt="SMVDU Emblem" class="brand-logo">
-          <span>SMVDU MAC Portal</span>
+          <span>MAC Doctor</span>
         </a>
-        <span class="pill pill-dark">Doctor</span>
+        <button type="button" class="btn btn-topbar btn-sm sidebar-close" onclick="toggleSidebar(false)">Close</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-tab="dashboard" data-label="Doctor Dashboard" onclick="switchPanelView('dashboard')">
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="queue" data-label="Patient Queue &amp; Consultation" onclick="switchPanelView('queue')">
+          <span>Queue &amp; Consultation</span>
+          <span class="nav-badge" id="navQueueCount">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="patients" data-label="My Patients &amp; Past Prescriptions" onclick="switchPanelView('patients')">
+          <span>Patients &amp; Prescriptions</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="requests" data-label="Leave &amp; Meet Reschedules" onclick="switchPanelView('requests')">
+          <span>Leave &amp; Reschedules</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="medicines" data-label="Medicine Stock &amp; Requests" onclick="switchPanelView('medicines')">
+          <span>Medicine Requests</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
         <span id="connPill" class="pill pill-warn">Connecting</span>
+        <span>Physician Workspace · IST</span>
       </div>
-      <div class="topbar-actions">
-        <button type="button" id="themeBtn" class="btn btn-topbar btn-sm" onclick="toggleTheme()">Dark</button>
-        <button type="button" class="btn btn-topbar btn-sm" onclick="logout()">Log out</button>
-      </div>
-    </header>
+    </aside>
 
-    <section class="hero">
-      <div>
-        <div class="eyebrow">Physician Workspace · Asia/Kolkata</div>
-        <h1>Clinical Queue &amp; Notes</h1>
-        <p class="subtitle">Acknowledge priority health reports and record consultations for assigned patients.</p>
-      </div>
-    </section>
-
-    <section class="kpi-grid" aria-label="Doctor queue summary">
-      <div class="kpi-card">
-        <div class="kpi-label">Approved Queue</div>
-        <div class="kpi-value mono" id="kpiQueue">0</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Unacknowledged Reports</div>
-        <div class="kpi-value mono" id="kpiReports">0</div>
-      </div>
-    </section>
-
-    <main class="bento">
-      <section class="card span-5">
-        <div class="card-head">
+    <div class="main-col">
+      <header class="main-header">
+        <div class="topbar-meta">
+          <button type="button" class="menu-btn" onclick="toggleSidebar(true)">Menu</button>
           <div>
-            <h2>Health Reports</h2>
-            <p class="card-desc">Urgent reports are pinned at the top until acknowledged.</p>
+            <div class="eyebrow">Physician Workspace · Asia/Kolkata</div>
+            <strong id="activeViewTitle" style="font-size:1.05rem;">Doctor Dashboard</strong>
           </div>
-          <span class="pill pill-danger">Priority queue</span>
         </div>
-        <div id="reports" class="stack">
-          <div class="empty">No unacknowledged health reports.</div>
+        <div class="topbar-actions">
+          <button type="button" id="themeBtn" class="btn btn-ghost btn-sm" onclick="toggleTheme()">Dark</button>
+          <button type="button" class="btn btn-dark btn-sm" onclick="logout()">Log out</button>
         </div>
-      </section>
+      </header>
 
-      <section class="card span-7">
-        <div class="card-head">
-          <div>
-            <h2>Assigned Patient Queue</h2>
-            <p class="card-desc">Click a patient to load them into the consultation form.</p>
+      <main class="main-body">
+        <!-- Dashboard Overview Hub -->
+        <div data-section="dashboard">
+          <div class="dash-tiles" aria-label="Doctor quick actions">
+            <button type="button" class="dash-tile" onclick="switchPanelView('queue')">
+              <div class="dash-tile-top"><span class="pill pill-ok">OPD Queue</span></div>
+              <h3>Patient Queue &amp; Consult</h3>
+              <p>Acknowledge urgent alerts and complete active consultations.</p>
+              <span class="dash-tile-cta">Open Queue &rarr;</span>
+            </button>
+            <button type="button" class="dash-tile" onclick="switchPanelView('patients')">
+              <div class="dash-tile-top"><span class="pill">History</span></div>
+              <h3>Patients &amp; Past Rx</h3>
+              <p>Review prior prescriptions on revisits and add scribe notes.</p>
+              <span class="dash-tile-cta">Open Patients &rarr;</span>
+            </button>
+            <button type="button" class="dash-tile" onclick="switchPanelView('requests')">
+              <div class="dash-tile-top"><span class="pill pill-warn">Schedule</span></div>
+              <h3>Leave &amp; Reschedules</h3>
+              <p>Apply for leave or request MAC Admin to reschedule a visit.</p>
+              <span class="dash-tile-cta">Manage Requests &rarr;</span>
+            </button>
+            <button type="button" class="dash-tile" onclick="switchPanelView('medicines')">
+              <div class="dash-tile-top"><span class="pill pill-brand">Doctor Request</span></div>
+              <h3>Request Medicines</h3>
+              <p>Inspect MAC stock and request new medicines from administration.</p>
+              <span class="dash-tile-cta">Open Pharmacy &rarr;</span>
+            </button>
           </div>
-          <span class="pill">Approved only</span>
-        </div>
-        <div id="queue" class="stack">
-          <div class="empty">No approved patients waiting.</div>
-        </div>
-      </section>
 
-      <section class="card span-12">
-        <div class="card-head">
-          <div>
-            <h2>Consultation &amp; Prescription</h2>
-            <p class="card-desc">Completes the selected appointment and shares notes with the student.</p>
-          </div>
-          <span class="pill pill-lime">Clinical record</span>
+          <section class="kpi-grid" aria-label="Doctor live facts">
+            <div class="kpi-card">
+              <div class="kpi-label">Approved Queue</div>
+              <div class="kpi-value mono" id="kpiQueue">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Unacknowledged Reports</div>
+              <div class="kpi-value mono" id="kpiReports">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Past Prescriptions</div>
+              <div class="kpi-value mono" id="kpiRx">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Leave &amp; Reschedules</div>
+              <div class="kpi-value mono" id="kpiReqs">0</div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Today&apos;s Clinical Snapshot</h2>
+                <p class="card-desc">Unacknowledged urgent alerts and next patients in your OPD queue.</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="switchPanelView('queue')">Start Consultation</button>
+            </div>
+            <div id="docDashSnapshot" class="stack">
+              <div class="empty">UI Preview Mode — connect FastAPI + .env to load live clinical queue.</div>
+            </div>
+          </section>
         </div>
-        <form id="consult" onsubmit="event.preventDefault(); save();">
-          <div class="field-grid">
-            <div class="field">
-              <label for="appt">Patient Appointment</label>
-              <select id="appt" required>
-                <option value="">No assigned patients</option>
-              </select>
+
+        <div class="bento">
+          <section class="card span-5" data-section="queue" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Health Reports</h2>
+                <p class="card-desc">Urgent symptom &amp; ambulance alerts pinned at top until acknowledged.</p>
+              </div>
+              <span class="pill pill-danger">Priority queue</span>
+            </div>
+            <div id="reports" class="stack">
+              <div class="empty">No unacknowledged health reports.</div>
+            </div>
+          </section>
+
+          <section class="card span-7" data-section="queue" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Assigned Patient Queue</h2>
+                <p class="card-desc">Select a patient to consult, review past prescriptions on revisit, or request reschedule.</p>
+              </div>
+              <span class="pill">Approved only</span>
+            </div>
+            <div id="queue" class="stack">
+              <div class="empty">No approved patients waiting.</div>
+            </div>
+          </section>
+
+          <section id="secConsult" class="card span-12" data-section="queue" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Consultation, Prescription &amp; Scribe Notes</h2>
+                <p class="card-desc">Completes the selected appointment and records diagnosis, scribe notes, medicines, and revisit date.</p>
+              </div>
+              <span class="pill pill-ok">Clinical record</span>
+            </div>
+            <form id="consult" onsubmit="event.preventDefault(); save();">
+              <div class="field-grid">
+                <div class="field">
+                  <label for="appt">Patient Appointment</label>
+                  <select id="appt" required>
+                    <option value="">No assigned patients</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="followupDate">Recommended Revisit Date (optional)</label>
+                  <input id="followupDate" type="date" name="followup_date">
+                </div>
+              </div>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="diag">Diagnosis</label>
+                  <textarea id="diag" name="diagnosis" placeholder="Primary diagnosis" required></textarea>
+                </div>
+                <div class="field">
+                  <label for="notes">Scribe / Clinical Notes</label>
+                  <textarea id="notes" name="notes" placeholder="Examination observations, vitals, and clinical notes"></textarea>
+                </div>
+              </div>
+              <div class="field">
+                <label for="rx">Prescription</label>
+                <textarea id="rx" name="prescription" placeholder="Medicine, dosage, frequency, and duration"></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Save &amp; Complete Consultation</button>
+            </form>
+          </section>
+
+          <section id="secPatients" class="card span-12" data-section="patients" hidden>
+            <div class="card-head">
+              <div>
+                <h2>My Patients &amp; Past Prescriptions</h2>
+                <p class="card-desc">Inspect previous prescriptions and clinical notes when a patient revisits, or append scribe notes.</p>
+              </div>
+              <span class="pill mono" id="rxCountBadge">0 records</span>
             </div>
             <div class="field">
-              <label for="followupDate">Follow-up Date (optional)</label>
-              <input id="followupDate" type="date" name="followup_date">
+              <label for="rxSearch">Filter by patient name, email, diagnosis, or medicine</label>
+              <div style="display:flex; gap:8px;">
+                <input id="rxSearch" placeholder="Search patient or prescription..." oninput="renderPastConsultations()">
+                <button type="button" class="btn btn-ghost btn-sm" onclick="clearPatientFilter()">Clear</button>
+              </div>
             </div>
-          </div>
-          <div class="field-grid">
-            <div class="field">
-              <label for="diag">Diagnosis</label>
-              <textarea id="diag" name="diagnosis" placeholder="Primary diagnosis" required></textarea>
+            <div id="patientHistoryList" class="stack">
+              <div class="empty">No completed consultations or prescriptions yet.</div>
             </div>
-            <div class="field">
-              <label for="notes">Clinical Notes</label>
-              <textarea id="notes" name="notes" placeholder="Examination observations and advice"></textarea>
+          </section>
+
+          <section id="secLeave" class="card span-6" data-section="requests" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Apply for Leave</h2>
+                <p class="card-desc">Submit unavailability periods to MAC Admin for approval.</p>
+              </div>
+              <span class="pill pill-warn">Admin approval</span>
             </div>
-          </div>
-          <div class="field">
-            <label for="rx">Prescription</label>
-            <textarea id="rx" name="prescription" placeholder="Medicine, dosage, frequency, and duration"></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary">Save &amp; Complete Consultation</button>
-        </form>
-      </section>
-    </main>
+            <form id="docLeaveForm" onsubmit="event.preventDefault(); applyDoctorLeave();">
+              <div class="field-grid">
+                <div class="field">
+                  <label for="docLeaveStart">From (IST)</label>
+                  <input id="docLeaveStart" type="datetime-local" name="starts_at" required>
+                </div>
+                <div class="field">
+                  <label for="docLeaveEnd">Until (IST)</label>
+                  <input id="docLeaveEnd" type="datetime-local" name="ends_at" required>
+                </div>
+              </div>
+              <div class="field">
+                <label for="docLeaveReason">Leave Reason</label>
+                <input id="docLeaveReason" name="reason" placeholder="e.g., Medical conference / Personal leave" required>
+              </div>
+              <button type="submit" class="btn btn-dark">Submit Leave Application</button>
+            </form>
+            <div id="docLeavesList" class="stack" style="margin-top:14px;"></div>
+          </section>
+
+          <section id="secReschedule" class="card span-6" data-section="requests" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Request Meet Reschedule</h2>
+                <p class="card-desc">Ask MAC Admin to move an assigned appointment to another time.</p>
+              </div>
+              <span class="pill">Reschedule</span>
+            </div>
+            <form id="reschedForm" onsubmit="event.preventDefault(); submitRescheduleRequest();">
+              <div class="field">
+                <label for="reschedAppt">Appointment</label>
+                <select id="reschedAppt" required>
+                  <option value="">No approved appointments</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="reschedPref">Preferred New Time (optional)</label>
+                <input id="reschedPref" name="preferred_time" placeholder="e.g., Tomorrow 2:00 PM - 4:00 PM">
+              </div>
+              <div class="field">
+                <label for="reschedReason">Reason for Reschedule</label>
+                <input id="reschedReason" name="reason" placeholder="Reason to share with MAC Admin" required>
+              </div>
+              <button type="submit" class="btn btn-dark">Request Reschedule</button>
+            </form>
+            <div id="reschedList" class="stack" style="margin-top:14px;"></div>
+          </section>
+
+          <section class="card span-6" data-section="medicines" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Request Medicine from Admin</h2>
+                <p class="card-desc">Tagged as a Doctor request so MAC Admin prioritizes clinical stock.</p>
+              </div>
+              <span class="pill pill-brand">Doctor request</span>
+            </div>
+            <form id="docMedForm" onsubmit="event.preventDefault(); submitDoctorMedicineRequest();">
+              <div class="field-grid">
+                <div class="field">
+                  <label for="docMedName">Medicine Name</label>
+                  <input id="docMedName" name="medicine_name" placeholder="e.g., Azithromycin" required>
+                </div>
+                <div class="field">
+                  <label for="docMedStrength">Strength / Form</label>
+                  <input id="docMedStrength" name="strength" placeholder="e.g., 500mg Tablet">
+                </div>
+              </div>
+              <div class="field">
+                <label for="docMedReason">Clinical Justification / Quantity Needed</label>
+                <textarea id="docMedReason" name="reason" placeholder="Expected patient demand or urgent stock requirement..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Send Medicine Request</button>
+            </form>
+            <div id="docMedReqsList" class="stack" style="margin-top:14px;"></div>
+          </section>
+
+          <section class="card span-6" data-section="medicines" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Current MAC Medicine Stock</h2>
+                <p class="card-desc">Check what is currently in stock before advising prescriptions.</p>
+              </div>
+              <span class="pill pill-ok" id="docMedStockBadge">0 listed</span>
+            </div>
+            <div id="docMedicinesList" class="stack">
+              <div class="empty">No medicine inventory loaded yet.</div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
   </div>
   <script src="doctor.js"></script>
 </body>
