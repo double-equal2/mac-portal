@@ -11,10 +11,16 @@ def current_user(authorization: str = Header("")):
     rows = db.table("profiles").select("*").eq("id", u.id).execute().data
     if rows:
         return rows[0]
-    # First login: only college emails become students
-    if not u.email.endswith("@" + os.getenv("EMAIL_DOMAIN", "smvdu.ac.in")):
-        raise HTTPException(403, "Use your college email")
-    return db.table("profiles").insert({"id": u.id, "email": u.email}).execute().data[0]
+    # First login: only college emails become students (role is always STUDENT, never from metadata)
+    domain = os.getenv("EMAIL_DOMAIN", "smvdu.ac.in").strip().lower()
+    if not u.email or not u.email.lower().endswith("@" + domain):
+        raise HTTPException(403, f"Use your @{domain} college email")
+    meta = getattr(u, "user_metadata", None) or {}
+    profile_row = {"id": u.id, "email": u.email.lower(), "role": "STUDENT"}
+    for key in ("name", "dob", "gender", "hostel"):
+        if meta.get(key):
+            profile_row[key] = meta[key]
+    return db.table("profiles").insert(profile_row).execute().data[0]
 
 def require(role):
     def check(authorization: str = Header("")):

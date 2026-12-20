@@ -509,13 +509,6 @@ input:focus, select:focus, textarea:focus {
   cursor: pointer;
 }
 
-.preview-card {
-  border-radius: 16px;
-  padding: 18px;
-  background: rgba(17, 26, 20, 0.85);
-  border: 1px solid rgba(255, 134, 12, 0.3);
-}
-
 /* Student workflow tabs & time slot chips */
 .filter-bar {
   display: flex;

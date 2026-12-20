@@ -29,27 +29,6 @@
           </p>
         </div>
 
-        <div class="preview-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-            <span class="mono" style="font-size:0.74rem; color:#ff9f40;">LIVE WORKFLOW</span>
-            <span class="pill pill-dark" style="font-size:0.68rem;">IST · Asia/Kolkata</span>
-          </div>
-          <div class="stack" style="gap:8px;">
-            <div style="display:flex; justify-content:space-between; font-size:0.84rem;">
-              <span>15-min slot locking</span>
-              <span class="mono" style="color:#4ade80;">01 seat</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; font-size:0.84rem;">
-              <span>Urgent symptom routing</span>
-              <span class="mono" style="color:#ff9f40;">Priority top</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; font-size:0.84rem;">
-              <span>Institutional domain</span>
-              <span class="mono" style="color:#e2e8f0;">@smvdu.ac.in</span>
-            </div>
-          </div>
-        </div>
-
         <p style="margin:0; font-size:0.78rem; color:#a8a39c;">
           Urgent medical emergencies never wait for online approval. Visit the MAC
           directly if you need immediate care.
@@ -63,8 +42,8 @@
         </div>
 
         <div class="seg-tabs" role="tablist" aria-label="Authentication mode">
-          <button type="button" id="tabIn" class="seg-tab active" onclick="setMode('in')">Log in</button>
-          <button type="button" id="tabUp" class="seg-tab" onclick="setMode('up')">Student sign up</button>
+          <button type="button" id="tabIn" class="seg-tab active" role="tab" aria-selected="true" onclick="setMode('in')">Log in</button>
+          <button type="button" id="tabUp" class="seg-tab" role="tab" aria-selected="false" onclick="setMode('up')">Student sign up</button>
         </div>
 
         <h2 id="formHeading" style="margin:0; font-size:1.35rem; letter-spacing:-0.025em;">
@@ -91,13 +70,47 @@
             </div>
           </div>
 
+          <div id="signupFields" hidden>
+            <div class="field-grid">
+              <div class="field">
+                <label for="regName">Full Name</label>
+                <input id="regName" placeholder="Your full name">
+              </div>
+              <div class="field">
+                <label for="regDob">Date of Birth</label>
+                <input id="regDob" type="date">
+              </div>
+              <div class="field">
+                <label for="regGender">Gender</label>
+                <select id="regGender">
+                  <option value="FEMALE">Female</option>
+                  <option value="MALE">Male</option>
+                  <option value="OTHER">Other</option>
+                  <option value="PREFER_NOT_TO_SAY" selected>Prefer not to say</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="regHostel">Hostel</label>
+                <input id="regHostel" placeholder="Hostel name or Day Scholar">
+              </div>
+            </div>
+          </div>
+
           <button type="submit" id="submitBtn" class="btn btn-primary" style="width:100%; margin-top:6px;">
             Log in
           </button>
         </form>
 
+        <p style="margin:14px 0 0; font-size:0.82rem; color:var(--ink-muted); text-align:center;">
+          <span id="switchPrompt">New SMVDU student?</span>
+          <button type="button" id="switchLink" onclick="setMode(mode === 'in' ? 'up' : 'in')"
+            style="border:0; background:none; padding:0 4px; font:inherit; font-weight:650; color:var(--brand-green); cursor:pointer; text-decoration:underline;">
+            Create student account
+          </button>
+        </p>
+
         <div
-          style="margin-top:20px; padding-top:14px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-size:0.78rem; color:var(--ink-muted);">
+          style="margin-top:18px; padding-top:14px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-size:0.78rem; color:var(--ink-muted);">
           <a href="admin-login.html" style="text-decoration:underline;">Admin login &rarr;</a>
           <div style="display:flex; gap:10px;">
             <span>Preview:</span>
@@ -116,14 +129,25 @@
 
     function setMode(next) {
       mode = next;
-      $("tabIn").classList.toggle("active", next === "in");
-      $("tabUp").classList.toggle("active", next === "up");
-      $("formHeading").textContent = next === "in" ? "Sign in to MAC Portal" : "Create student account";
-      $("formSub").textContent = next === "in"
-        ? "Use your SMVDU email and password to open your role workspace."
-        : "Self-signup is limited to @smvdu.ac.in email addresses.";
-      $("submitBtn").textContent = next === "in" ? "Log in" : "Create account";
-      $("pass").autocomplete = next === "in" ? "current-password" : "new-password";
+      const isUp = next === "up";
+      $("tabIn").classList.toggle("active", !isUp);
+      $("tabUp").classList.toggle("active", isUp);
+      $("tabIn").setAttribute("aria-selected", String(!isUp));
+      $("tabUp").setAttribute("aria-selected", String(isUp));
+
+      $("signupFields").hidden = !isUp;
+      $("regName").required = isUp;
+      $("regDob").required = isUp;
+      $("regHostel").required = isUp;
+
+      $("formHeading").textContent = isUp ? "Create student account" : "Sign in to MAC Portal";
+      $("formSub").textContent = isUp
+        ? "Self-signup is limited to @smvdu.ac.in email addresses."
+        : "Use your SMVDU email and password to open your role workspace.";
+      $("submitBtn").textContent = isUp ? "Create Student Account" : "Log in";
+      $("pass").autocomplete = isUp ? "new-password" : "current-password";
+      $("switchPrompt").textContent = isUp ? "Already have an account?" : "New SMVDU student?";
+      $("switchLink").textContent = isUp ? "Log in instead" : "Create student account";
       $("authAlert").hidden = true;
     }
 
@@ -141,24 +165,64 @@
       box.hidden = false;
     }
 
+    async function checkEmailWithApi(email) {
+      try {
+        const res = await fetch("/auth/check-email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+        });
+        if (!res.ok) return { allowed: true, domain: config?.email_domain || "smvdu.ac.in" };
+        return await res.json();
+      } catch {
+        const domain = config?.email_domain || "smvdu.ac.in";
+        return { allowed: email.toLowerCase().endsWith("@" + domain), domain };
+      }
+    }
+
     async function go() {
       $("authAlert").hidden = true;
       if (!sb) {
         showAuthMsg("Backend /config and Supabase are not connected yet.", "err");
         return;
       }
-      const creds = { email: $("email").value.trim(), password: $("pass").value };
+      const email = $("email").value.trim().toLowerCase();
+      const password = $("pass").value;
       $("submitBtn").disabled = true;
+
       try {
-        const { error } = mode === "in"
-          ? await sb.auth.signInWithPassword(creds)
-          : await sb.auth.signUp(creds);
-        if (error) return showAuthMsg(error.message, "err");
         if (mode === "up") {
-          showAuthMsg("Verification email sent. Confirm your @smvdu.ac.in address, then log in.", "ok");
-          setMode("in");
+          const check = await checkEmailWithApi(email);
+          if (!check.allowed) {
+            return showAuthMsg(`Student sign-up requires an @${check.domain} email address.`, "err");
+          }
+          const profileData = {
+            name: $("regName").value.trim(),
+            dob: $("regDob").value,
+            gender: $("regGender").value,
+            hostel: $("regHostel").value.trim(),
+          };
+          const { data, error } = await sb.auth.signUp({
+            email,
+            password,
+            options: { data: profileData },
+          });
+          if (error) return showAuthMsg(error.message, "err");
+          if (!data.session) {
+            showAuthMsg("Verification email sent. Confirm your @smvdu.ac.in address, then log in.", "ok");
+            setMode("in");
+            return;
+          }
+          const me = await api("/me");
+          if (!me.dob) {
+            await api("/student/profile", profileData);
+          }
+          location.href = "student.html";
           return;
         }
+
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) return showAuthMsg(error.message, "err");
         const me = await api("/me");
         location.href = me.role.toLowerCase() + ".html";
       } catch (err) {
