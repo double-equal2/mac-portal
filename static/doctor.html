@@ -1,9 +1,116 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="api.js"></script>
-<h1>Doctor</h1> <button onclick="logout()">Log out</button>
-<section><h2>Health reports</h2><div id="reports"></div></section>
-<section><h2>Patient queue</h2><div id="queue"></div></section>
-<section><h2>Consultation</h2><form id="consult"><select id="appt"></select>
-<textarea name="diagnosis" placeholder="Diagnosis"></textarea><textarea name="notes" placeholder="Notes"></textarea>
-<textarea name="prescription" placeholder="Prescription"></textarea>Follow-up <input type="date" name="followup_date"></form>
-<button onclick="save()">Save and complete</button></section>
-<script src="doctor.js"></script>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Doctor Console — SMVDU MAC</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="api.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="topbar-meta">
+        <a href="doctor.html" class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>SMVDU MAC Portal</span>
+        </a>
+        <span class="pill pill-dark">Doctor</span>
+        <span id="connPill" class="pill pill-warn">Connecting</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="themeBtn" class="btn btn-topbar btn-sm" onclick="toggleTheme()">Dark</button>
+        <button type="button" class="btn btn-topbar btn-sm" onclick="logout()">Log out</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Physician Workspace · Asia/Kolkata</div>
+        <h1>Clinical Queue &amp; Notes</h1>
+        <p class="subtitle">Acknowledge priority health reports and record consultations for assigned patients.</p>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Doctor queue summary">
+      <div class="kpi-card">
+        <div class="kpi-label">Approved Queue</div>
+        <div class="kpi-value mono" id="kpiQueue">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Unacknowledged Reports</div>
+        <div class="kpi-value mono" id="kpiReports">0</div>
+      </div>
+    </section>
+
+    <main class="bento">
+      <section class="card span-5">
+        <div class="card-head">
+          <div>
+            <h2>Health Reports</h2>
+            <p class="card-desc">Urgent reports are pinned at the top until acknowledged.</p>
+          </div>
+          <span class="pill pill-danger">Priority queue</span>
+        </div>
+        <div id="reports" class="stack">
+          <div class="empty">No unacknowledged health reports.</div>
+        </div>
+      </section>
+
+      <section class="card span-7">
+        <div class="card-head">
+          <div>
+            <h2>Assigned Patient Queue</h2>
+            <p class="card-desc">Click a patient to load them into the consultation form.</p>
+          </div>
+          <span class="pill">Approved only</span>
+        </div>
+        <div id="queue" class="stack">
+          <div class="empty">No approved patients waiting.</div>
+        </div>
+      </section>
+
+      <section class="card span-12">
+        <div class="card-head">
+          <div>
+            <h2>Consultation &amp; Prescription</h2>
+            <p class="card-desc">Completes the selected appointment and shares notes with the student.</p>
+          </div>
+          <span class="pill pill-lime">Clinical record</span>
+        </div>
+        <form id="consult" onsubmit="event.preventDefault(); save();">
+          <div class="field-grid">
+            <div class="field">
+              <label for="appt">Patient Appointment</label>
+              <select id="appt" required>
+                <option value="">No assigned patients</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="followupDate">Follow-up Date (optional)</label>
+              <input id="followupDate" type="date" name="followup_date">
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="diag">Diagnosis</label>
+              <textarea id="diag" name="diagnosis" placeholder="Primary diagnosis" required></textarea>
+            </div>
+            <div class="field">
+              <label for="notes">Clinical Notes</label>
+              <textarea id="notes" name="notes" placeholder="Examination observations and advice"></textarea>
+            </div>
+          </div>
+          <div class="field">
+            <label for="rx">Prescription</label>
+            <textarea id="rx" name="prescription" placeholder="Medicine, dosage, frequency, and duration"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Save &amp; Complete Consultation</button>
+        </form>
+      </section>
+    </main>
+  </div>
+  <script src="doctor.js"></script>
+</body>
+</html>

@@ -1,15 +1,167 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="api.js"></script>
-<h1>SMVDU MAC Portal</h1>
-<section><input id="email" type="email" placeholder="College email"> <input id="pass" type="password" placeholder="Password">
-<button onclick="go('in')">Log in</button> <button onclick="go('up')">Sign up</button></section>
-<script>
-init();
-async function go(mode) {
-  const creds = {email: $("email").value, password: $("pass").value};
-  const {error} = mode === "in" ? await sb.auth.signInWithPassword(creds) : await sb.auth.signUp(creds);
-  if (error) return alert(error.message);
-  if (mode === "up") return alert("Check your email, then log in");
-  const me = await api("/me");
-  location.href = me.role.toLowerCase() + ".html";
-}
-</script>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign In — SMVDU MAC Portal</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="api.js"></script>
+</head>
+<body>
+  <main class="auth-stage">
+    <div class="auth-card">
+      <section class="auth-hero" aria-label="SMVDU Medical Aid Center overview">
+        <div>
+          <span class="pill pill-dark">
+            <span class="brand-dot" aria-hidden="true"></span>
+            SMVDU · Medical Aid Center
+          </span>
+          <h1 style="margin-top:20px; color:#f4f4f2;">
+            Campus Care,<br>Engineered for Speed.
+          </h1>
+          <p class="subtitle" style="color:#a8a39c; margin-top:12px;">
+            Book MAC consultations, monitor doctor approvals in real time, and
+            route urgent health issues immediately—built for SMVDU students,
+            physicians, and staff.
+          </p>
+        </div>
+
+        <div class="preview-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <span class="mono" style="font-size:0.74rem; color:#a1ff62;">LIVE WORKFLOW</span>
+            <span class="pill pill-dark" style="font-size:0.68rem;">IST · Asia/Kolkata</span>
+          </div>
+          <div class="stack" style="gap:8px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.84rem;">
+              <span>15-min slot locking</span>
+              <span class="mono" style="color:#a1ff62;">01 seat</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.84rem;">
+              <span>Urgent symptom routing</span>
+              <span class="mono" style="color:#fda4af;">Priority top</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.84rem;">
+              <span>Institutional domain</span>
+              <span class="mono" style="color:#d6d3cd;">@smvdu.ac.in</span>
+            </div>
+          </div>
+        </div>
+
+        <p style="margin:0; font-size:0.78rem; color:#a8a39c;">
+          Urgent medical emergencies never wait for online approval. Visit the MAC
+          directly if you need immediate care.
+        </p>
+      </section>
+
+      <section class="auth-form-pane">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:16px;">
+          <span class="eyebrow">Portal Access</span>
+          <span id="connPill" class="pill">Checking API</span>
+        </div>
+
+        <div class="seg-tabs" role="tablist" aria-label="Authentication mode">
+          <button type="button" id="tabIn" class="seg-tab active" onclick="setMode('in')">Log in</button>
+          <button type="button" id="tabUp" class="seg-tab" onclick="setMode('up')">Student sign up</button>
+        </div>
+
+        <h2 id="formHeading" style="margin:0; font-size:1.35rem; letter-spacing:-0.025em;">
+          Sign in to MAC Portal
+        </h2>
+        <p id="formSub" class="subtitle" style="margin-bottom:18px;">
+          Use your SMVDU email and password to open your role workspace.
+        </p>
+
+        <div id="authAlert" class="banner" hidden style="margin-bottom:14px;"></div>
+
+        <form onsubmit="event.preventDefault(); go();">
+          <div class="field">
+            <label for="email">Institutional Email</label>
+            <input id="email" type="email" required autocomplete="email" placeholder="name@smvdu.ac.in">
+          </div>
+
+          <div class="field">
+            <label for="pass">Password</label>
+            <div class="input-wrap">
+              <input id="pass" type="password" required minlength="6" autocomplete="current-password" placeholder="Enter your password">
+              <button type="button" class="pw-toggle" id="pwToggle" onclick="togglePw()">Show</button>
+            </div>
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn btn-primary" style="width:100%; margin-top:6px;">
+            Log in
+          </button>
+        </form>
+
+        <div style="margin-top:20px; padding-top:14px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-size:0.78rem; color:var(--ink-muted);">
+          <span>Preview layouts:</span>
+          <div style="display:flex; gap:10px;">
+            <a href="student.html" style="text-decoration:underline;">Student</a>
+            <a href="doctor.html" style="text-decoration:underline;">Doctor</a>
+            <a href="admin.html" style="text-decoration:underline;">Admin</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    let mode = "in";
+    init();
+
+    function setMode(next) {
+      mode = next;
+      $("tabIn").classList.toggle("active", next === "in");
+      $("tabUp").classList.toggle("active", next === "up");
+      $("formHeading").textContent = next === "in" ? "Sign in to MAC Portal" : "Create student account";
+      $("formSub").textContent = next === "in"
+        ? "Use your SMVDU email and password to open your role workspace."
+        : "Self-signup is limited to @smvdu.ac.in email addresses.";
+      $("submitBtn").textContent = next === "in" ? "Log in" : "Create account";
+      $("pass").autocomplete = next === "in" ? "current-password" : "new-password";
+      $("authAlert").hidden = true;
+    }
+
+    function togglePw() {
+      const input = $("pass");
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      $("pwToggle").textContent = show ? "Hide" : "Show";
+    }
+
+    function showAuthMsg(msg, kind) {
+      const box = $("authAlert");
+      box.className = `banner ${kind === "ok" ? "banner-ok" : "banner-danger"}`;
+      box.textContent = msg;
+      box.hidden = false;
+    }
+
+    async function go() {
+      $("authAlert").hidden = true;
+      if (!sb) {
+        showAuthMsg("Backend /config and Supabase are not connected yet.", "err");
+        return;
+      }
+      const creds = { email: $("email").value.trim(), password: $("pass").value };
+      $("submitBtn").disabled = true;
+      try {
+        const { error } = mode === "in"
+          ? await sb.auth.signInWithPassword(creds)
+          : await sb.auth.signUp(creds);
+        if (error) return showAuthMsg(error.message, "err");
+        if (mode === "up") {
+          showAuthMsg("Verification email sent. Confirm your @smvdu.ac.in address, then log in.", "ok");
+          setMode("in");
+          return;
+        }
+        const me = await api("/me");
+        location.href = me.role.toLowerCase() + ".html";
+      } catch (err) {
+        showAuthMsg(err?.detail || err?.message || "Unable to complete authentication.", "err");
+      } finally {
+        $("submitBtn").disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
