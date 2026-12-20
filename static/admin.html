@@ -13,7 +13,7 @@
     <header class="topbar">
       <div class="topbar-meta">
         <a href="admin.html" class="brand">
-          <span class="brand-dot" aria-hidden="true"></span>
+          <img src="smvdu-logo.png" alt="SMVDU Emblem" class="brand-logo">
           <span>SMVDU MAC Portal</span>
         </a>
         <span class="pill pill-dark">Admin</span>
@@ -132,7 +132,14 @@
               <button type="button" class="pw-toggle" id="docPwToggle" onclick="toggleDocPw()">Show</button>
             </div>
           </div>
-          <button type="submit" class="btn btn-dark">Add Doctor</button>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+            <button type="submit" class="btn btn-dark">Add Doctor</button>
+            <button type="button" id="importCsvBtn" class="btn btn-primary" onclick="triggerDoctorCsv()">Import CSV</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="downloadDoctorCsvTemplate()">Sample CSV</button>
+          </div>
+          <input type="file" id="docCsvFile" accept=".csv,text/csv" hidden onchange="handleDoctorCsv(this)">
+          <p class="item-sub" style="margin-top:8px;">CSV columns required: <span class="mono">name,email,password</span> (min 6-char password).</p>
+          <div id="docImportResult" class="banner" hidden style="margin-top:10px;"></div>
         </form>
       </section>
     </main>

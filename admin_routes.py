@@ -1,3 +1,5 @@
+import csv
+import io
 from collections import Counter
 from datetime import timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException
@@ -9,6 +11,14 @@ from urgent import FLAGS
 router = APIRouter(prefix="/admin")
 admin = require("ADMIN")
 IST = timezone(timedelta(hours=5, minutes=30))
+
+def _create_doctor_account(name: str, email: str, password: str):
+    clean_name, clean_email = name.strip(), email.strip().lower()
+    if not clean_name or "@" not in clean_email or len(password) < 6:
+        raise ValueError("Requires non-empty name, valid email, and password >= 6 chars")
+    new = db.auth.admin.create_user({"email": clean_email, "password": password, "email_confirm": True}).user
+    db.table("profiles").insert({"id": new.id, "email": clean_email, "name": clean_name, "role": "DOCTOR"}).execute()
+    return {"email": clean_email, "name": clean_name}
 
 @router.get("/overview")
 def overview(u=Depends(admin)):
@@ -28,8 +38,36 @@ def decide(aid: int, status: str, u=Depends(admin)):
 
 @router.post("/doctor")
 def add_doctor(d: schemas.NewDoctor, u=Depends(admin)):
-    new = db.auth.admin.create_user({"email": d.email, "password": d.password, "email_confirm": True}).user
-    db.table("profiles").insert({"id": new.id, "email": d.email, "name": d.name, "role": "DOCTOR"}).execute()
+    try:
+        return _create_doctor_account(d.name, d.email, d.password)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+
+@router.post("/doctors/import")
+def import_doctors(payload: schemas.DoctorCsvImport, u=Depends(admin)):
+    text = payload.csv_text.lstrip("\ufeff").strip()
+    if not text:
+        raise HTTPException(400, "CSV file is empty")
+    reader = csv.DictReader(io.StringIO(text))
+    if not reader.fieldnames:
+        raise HTTPException(400, "CSV header row is missing")
+    headers = {h.strip().lower(): h for h in reader.fieldnames if h}
+    required = {"name", "email", "password"}
+    if not required.issubset(headers):
+        raise HTTPException(400, "CSV must include columns: name, email, password")
+
+    created, failed = [], []
+    for idx, row in enumerate(reader, start=2):
+        name = (row.get(headers["name"]) or "").strip()
+        email = (row.get(headers["email"]) or "").strip()
+        password = (row.get(headers["password"]) or "").strip()
+        if not any((name, email, password)):
+            continue
+        try:
+            created.append(_create_doctor_account(name, email, password))
+        except Exception as exc:
+            failed.append({"row": idx, "email": email or "(blank)", "error": str(exc)})
+    return {"created": created, "failed": failed}
 
 @router.post("/slots")
 def add_slots(s: schemas.NewSlots, u=Depends(admin)):

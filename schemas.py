@@ -30,6 +30,9 @@ class NewDoctor(BaseModel):
     password: str
     name: str
 
+class DoctorCsvImport(BaseModel):
+    csv_text: str
+
 class NewSlots(BaseModel):
     doctor_id: str
     start: datetime

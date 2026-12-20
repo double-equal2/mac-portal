@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Sign In — SMVDU MAC Portal</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="api.js"></script>
+</head>
+<body>
+  <main class="auth-stage">
+    <div class="auth-card">
+      <section class="auth-hero" aria-label="SMVDU MAC Administration overview">
+        <div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <img src="smvdu-logo.png" alt="SMVDU Emblem" class="brand-logo brand-logo-lg">
+            <span class="pill pill-dark">SMVDU MAC · Administration</span>
+          </div>
+          <h1 style="margin-top:20px; color:#f5f5f0;">
+            Operations,<br>Schedules &amp; Triage.
+          </h1>
+          <p class="subtitle" style="color:#c2ccc4; margin-top:12px;">
+            Restricted access for Medical Aid Center staff. Approve student
+            appointments, publish 15-minute doctor slots, register walk-ins,
+            and monitor urgent safety alerts.
+          </p>
+        </div>
+
+        <div class="preview-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <span class="mono" style="font-size:0.74rem; color:#ff9f40;">ADMIN SCOPE</span>
+            <span class="pill pill-dark" style="font-size:0.68rem;">ROLE: ADMIN</span>
+          </div>
+          <div class="stack" style="gap:8px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.84rem;">
+              <span>Appointment approvals</span>
+              <span class="mono" style="color:#4ade80;">Approve / Reject</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.84rem;">
+              <span>Doctor &amp; slot provisioning</span>
+              <span class="mono" style="color:#e2e8f0;">15-min IST</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.84rem;">
+              <span>Walk-in registration</span>
+              <span class="mono" style="color:#ff9f40;">Auto-approved</span>
+            </div>
+          </div>
+        </div>
+
+        <p style="margin:0; font-size:0.78rem; color:#a8a39c;">
+          Only authorized MAC administrators can access this console. Self
+          registration is disabled on this page.
+        </p>
+      </section>
+
+      <section class="auth-form-pane">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:16px;">
+          <span class="eyebrow">Admin Access</span>
+          <span id="connPill" class="pill">Checking API</span>
+        </div>
+
+        <h2 style="margin:0; font-size:1.4rem; letter-spacing:-0.025em;">
+          Sign in as MAC Admin
+        </h2>
+        <p class="subtitle" style="margin-bottom:20px;">
+          Enter your administrator credentials to open the MAC Control Center.
+        </p>
+
+        <div id="authAlert" class="banner" hidden style="margin-bottom:14px;"></div>
+
+        <form onsubmit="event.preventDefault(); adminLogin();">
+          <div class="field">
+            <label for="email">Administrator Email</label>
+            <input id="email" type="email" required autocomplete="email" placeholder="admin@smvdu.ac.in">
+          </div>
+
+          <div class="field">
+            <label for="pass">Password</label>
+            <div class="input-wrap">
+              <input id="pass" type="password" required minlength="6" autocomplete="current-password" placeholder="Enter admin password">
+              <button type="button" class="pw-toggle" id="pwToggle" onclick="togglePw()">Show</button>
+            </div>
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn btn-primary" style="width:100%; margin-top:6px;">
+            Sign in to Admin Console
+          </button>
+        </form>
+
+        <div style="margin-top:22px; padding-top:14px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-size:0.78rem; color:var(--ink-muted);">
+          <a href="login.html" style="text-decoration:underline;">&larr; Student &amp; Doctor login</a>
+          <a href="admin.html" style="text-decoration:underline;">Preview Admin layout</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    init();
+
+    function togglePw() {
+      const input = $("pass");
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      $("pwToggle").textContent = show ? "Hide" : "Show";
+    }
+
+    function showAuthMsg(msg) {
+      const box = $("authAlert");
+      box.className = "banner banner-danger";
+      box.textContent = msg;
+      box.hidden = false;
+    }
+
+    async function adminLogin() {
+      $("authAlert").hidden = true;
+      if (!sb) {
+        showAuthMsg("Backend /config and Supabase are not connected yet.");
+        return;
+      }
+      const creds = { email: $("email").value.trim(), password: $("pass").value };
+      $("submitBtn").disabled = true;
+      try {
+        const { error } = await sb.auth.signInWithPassword(creds);
+        if (error) return showAuthMsg(error.message);
+
+        const me = await api("/me");
+        if (me.role !== "ADMIN") {
+          await sb.auth.signOut();
+          return showAuthMsg("Access denied: this sign-in page is restricted to MAC Administrators.");
+        }
+        location.href = "admin.html";
+      } catch (err) {
+        showAuthMsg(err?.detail || err?.message || "Unable to complete administrator sign-in.");
+      } finally {
+        $("submitBtn").disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
