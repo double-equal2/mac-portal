@@ -17,28 +17,36 @@
         <div>
           <div style="display:flex; align-items:center; gap:12px;">
             <img src="smvdu-logo.png" alt="SMVDU Emblem" class="brand-logo brand-logo-lg">
-            <span class="pill pill-dark">SMVDU · Medical Aid Center</span>
+            <span class="pill pill-dark">SMVDU Medical Aid Center</span>
           </div>
-          <h1 style="margin-top:20px; color:#f5f5f0;">
-            Campus Care,<br>Engineered for Speed
+          <h1 style="margin-top:20px; color:#f4faf5;">
+            Campus care,<br>built for SMVDU
           </h1>
-          <p class="subtitle" style="color:#c2ccc4; margin-top:12px;">
-            Book MAC consultations, monitor doctor approvals in real time, and
-            route urgent health issues immediately—built for SMVDU students,
-            physicians, and staff.
+          <p class="subtitle" style="color:#cce2d2; margin-top:12px;">
+            Book Medical Aid Center consultations, follow doctor updates, check
+            live medicine stock, and reach emergency care without delay.
           </p>
         </div>
 
-        <p style="margin:0; font-size:0.78rem; color:#a8a39c;">
-          Urgent medical emergencies never wait for online approval. Visit the MAC
-          directly if you need immediate care.
-        </p>
+        <div>
+          <svg class="solar-horizon" viewBox="0 0 360 110" fill="none" aria-hidden="true">
+            <circle cx="282" cy="42" r="24" fill="#ff860c" fill-opacity="0.9"/>
+            <circle cx="282" cy="42" r="38" fill="#ff860c" fill-opacity="0.18"/>
+            <path d="M0 94 C55 64, 112 46, 174 68 C222 85, 276 54, 360 72 L360 110 L0 110 Z" fill="#1e5438"/>
+            <path d="M0 102 C78 78, 146 92, 218 82 C272 74, 320 88, 360 94 L360 110 L0 110 Z" fill="#008131" fill-opacity="0.65"/>
+            <path d="M18 96 Q180 74 342 98" stroke="#ffb56b" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 5"/>
+          </svg>
+          <p style="margin:12px 0 0; font-size:0.8rem; color:#bed6c5;">
+            Urgent medical emergencies never wait for online approval. Visit the
+            Medical Aid Center directly if you need immediate care.
+          </p>
+        </div>
       </section>
 
       <section class="auth-form-pane">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:16px;">
-          <span class="eyebrow">Portal Access</span>
-          <span id="connPill" class="pill">Checking API</span>
+          <span class="header-context">SMVDU Medical Aid Center</span>
+          <span id="connPill" class="pill">Checking connection</span>
         </div>
 
         <div class="seg-tabs" role="tablist" aria-label="Authentication mode">
@@ -101,17 +109,17 @@
           </button>
         </form>
 
-        <p style="margin:14px 0 0; font-size:0.82rem; color:var(--ink-muted); text-align:center;">
+        <p style="margin:14px 0 0; font-size:0.82rem; color:var(--canopy-muted); text-align:center;">
           <span id="switchPrompt">New SMVDU student?</span>
           <button type="button" id="switchLink" onclick="setMode(mode === 'in' ? 'up' : 'in')"
-            style="border:0; background:none; padding:0 4px; font:inherit; font-weight:650; color:var(--brand-green); cursor:pointer; text-decoration:underline;">
+            style="border:0; background:none; padding:0 4px; font:inherit; font-weight:650; color:var(--chlorophyll); cursor:pointer; text-decoration:underline;">
             Create student account
           </button>
         </p>
 
         <div
-          style="margin-top:18px; padding-top:14px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-size:0.78rem; color:var(--ink-muted);">
-          <a href="admin-login.html" style="text-decoration:underline;">Admin login &rarr;</a>
+          style="margin-top:18px; padding-top:14px; border-top:1px solid var(--line-botanical); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-size:0.78rem; color:var(--canopy-muted);">
+          <a href="admin-login.html" style="text-decoration:underline;">Admin login</a>
           <div style="display:flex; gap:10px;">
             <span>Preview:</span>
             <a href="student.html" style="text-decoration:underline;">Student</a>
@@ -144,7 +152,7 @@
       $("formSub").textContent = isUp
         ? "Self-signup is limited to @smvdu.ac.in email addresses."
         : "Use your SMVDU email and password to open your role workspace.";
-      $("submitBtn").textContent = isUp ? "Create Student Account" : "Log in";
+      $("submitBtn").textContent = isUp ? "Create student account" : "Log in";
       $("pass").autocomplete = isUp ? "new-password" : "current-password";
       $("switchPrompt").textContent = isUp ? "Already have an account?" : "New SMVDU student?";
       $("switchLink").textContent = isUp ? "Log in instead" : "Create student account";

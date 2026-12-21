@@ -54,7 +54,7 @@
 
       <div class="sidebar-foot">
         <span id="connPill" class="pill pill-warn">Connecting</span>
-        <span>MAC Control Center · IST</span>
+        <span>MAC Control Center (IST)</span>
       </div>
     </aside>
 
@@ -63,7 +63,7 @@
         <div class="topbar-meta">
           <button type="button" class="menu-btn" onclick="toggleSidebar(true)">Menu</button>
           <div>
-            <div class="eyebrow">Operations &amp; Scheduling · Asia/Kolkata</div>
+            <div class="header-context">Operations &amp; scheduling, times in IST</div>
             <strong id="activeViewTitle" style="font-size:1.05rem;">Admin Dashboard</strong>
           </div>
         </div>
@@ -78,42 +78,53 @@
 
         <!-- Dashboard Overview Hub -->
         <div data-section="dashboard">
+          <section class="solar-welcome">
+            <div>
+              <h1>MAC operations control</h1>
+              <p>Coordinate doctor rosters, assign consultations, dispatch ambulances, review medicine stock requests, and manage campus notices.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" onclick="switchPanelView('approvals')">Review approvals</button>
+              <button type="button" class="btn btn-ghost" onclick="switchPanelView('emergency')">Emergency dispatch</button>
+            </div>
+          </section>
+
           <div class="dash-tiles" aria-label="Admin quick actions">
             <button type="button" class="dash-tile" onclick="switchPanelView('emergency')">
               <div class="dash-tile-top"><span class="pill pill-danger">Priority</span></div>
-              <h3>Emergency &amp; Ambulance</h3>
-              <p>Dispatch ambulances, review locations, and fine misuse.</p>
-              <span class="dash-tile-cta">Open Dispatch &rarr;</span>
+              <h3>Emergency &amp; ambulance</h3>
+              <p>Dispatch ambulances, check campus locations, and fine misuse.</p>
+              <span class="dash-tile-cta">Open dispatch</span>
             </button>
             <button type="button" class="dash-tile" onclick="switchPanelView('approvals')">
               <div class="dash-tile-top"><span class="pill pill-warn">Queue</span></div>
-              <h3>Approvals &amp; Assign Doctor</h3>
+              <h3>Approvals &amp; assign doctor</h3>
               <p>Assign doctors to requests, register walk-ins, handle reschedules.</p>
-              <span class="dash-tile-cta">Open Approvals &rarr;</span>
+              <span class="dash-tile-cta">Open approvals</span>
             </button>
             <button type="button" class="dash-tile" onclick="switchPanelView('doctors')">
               <div class="dash-tile-top"><span class="pill">Roster</span></div>
-              <h3>Doctors, Students &amp; Slots</h3>
+              <h3>Doctors, students &amp; slots</h3>
               <p>Add users, import doctors CSV, publish timings, approve leaves.</p>
-              <span class="dash-tile-cta">Manage Roster &rarr;</span>
+              <span class="dash-tile-cta">Manage roster</span>
             </button>
             <button type="button" class="dash-tile" onclick="switchPanelView('medicines')">
               <div class="dash-tile-top"><span class="pill pill-ok">Pharmacy</span></div>
-              <h3>Medicine Availability</h3>
-              <p>Manage MAC stock and review Doctor &amp; Student medicine requests.</p>
-              <span class="dash-tile-cta">Open Pharmacy &rarr;</span>
+              <h3>Medicine availability</h3>
+              <p>Manage MAC stock and review doctor or student requests.</p>
+              <span class="dash-tile-cta">Open pharmacy</span>
             </button>
             <button type="button" class="dash-tile" onclick="switchPanelView('fines')">
               <div class="dash-tile-top"><span class="pill pill-danger">Penalties</span></div>
-              <h3>Student Fines</h3>
+              <h3>Student fines</h3>
               <p>Impose fines on accounts for calling ambulances without need.</p>
-              <span class="dash-tile-cta">Manage Fines &rarr;</span>
+              <span class="dash-tile-cta">Manage fines</span>
             </button>
             <button type="button" class="dash-tile" onclick="switchPanelView('notifications')">
               <div class="dash-tile-top"><span class="pill pill-brand">Broadcast</span></div>
-              <h3>Notify Students</h3>
+              <h3>Notify students</h3>
               <p>Send direct notices or campus announcements to students.</p>
-              <span class="dash-tile-cta">Send Notice &rarr;</span>
+              <span class="dash-tile-cta">Send notice</span>
             </button>
           </div>
 
@@ -122,13 +133,13 @@
           <section class="card">
             <div class="card-head">
               <div>
-                <h2>Today&apos;s Operations Snapshot</h2>
-                <p class="card-desc">Live ambulance requests, pending approvals, and doctor leave/reschedule queues.</p>
+                <h2>Today&apos;s operations snapshot</h2>
+                <p class="card-desc">Live ambulance requests, pending approvals, and doctor leave or reschedule queues.</p>
               </div>
-              <button type="button" class="btn btn-primary btn-sm" onclick="switchPanelView('approvals')">Review Queue</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="switchPanelView('approvals')">Review queue</button>
             </div>
             <div id="adminDashSnapshot" class="stack">
-              <div class="empty">UI Preview Mode — start FastAPI with .env to load live operational queue.</div>
+              <div class="empty">Offline preview mode — start FastAPI with .env to load live operational queue.</div>
             </div>
           </section>
         </div>
@@ -234,7 +245,7 @@
                 <h2>Recent Status Audit Trail</h2>
                 <p class="card-desc">Non-clinical operational transitions.</p>
               </div>
-              <span class="pill mono">Audit</span>
+              <span class="pill">Audit</span>
             </div>
             <div id="historyList" class="stack">
               <div class="empty">No recent transitions logged.</div>
@@ -274,7 +285,7 @@
                 <button type="button" class="btn btn-ghost btn-sm" onclick="downloadDoctorCsvTemplate()">Sample CSV</button>
               </div>
               <input type="file" id="docCsvFile" accept=".csv,text/csv" hidden onchange="handleDoctorCsv(this)">
-              <p class="item-sub" style="margin-top:8px;">CSV columns required: <span class="mono">name,email,password</span> (min 6-char password).</p>
+              <p class="item-sub" style="margin-top:8px;">CSV columns required: <code>name,email,password</code> (min 6-char password).</p>
               <div id="docImportResult" class="banner" hidden style="margin-top:10px;"></div>
             </form>
           </section>
@@ -335,7 +346,7 @@
                 <h2>Assign Doctor Timings (Slots)</h2>
                 <p class="card-desc">Publish bookable IST consultation intervals for a doctor.</p>
               </div>
-              <span class="pill mono">IST slots</span>
+              <span class="pill">IST slots</span>
             </div>
             <form id="slot" onsubmit="event.preventDefault(); send('slots', 'slot', 'Slots published');">
               <div class="field-grid">

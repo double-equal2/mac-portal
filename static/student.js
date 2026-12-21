@@ -171,7 +171,7 @@ function renderRecordsAndRevisits(appointments) {
           <div style="flex:1; min-width:220px;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span class="item-title">${esc(docName)}</span>
-              <span class="pill mono">${time(a.slots?.starts_at)}</span>
+              <span class="pill">${time(a.slots?.starts_at)}</span>
               ${fdate ? `<span class="pill pill-warn">Revisit: ${esc(fdate)}</span>` : ""}
             </div>
             <div class="item-sub" style="margin-top:6px;">
@@ -196,9 +196,9 @@ async function load() {
 
   if (!connected) {
     $("slotChips").innerHTML =
-      '<div class="empty" style="grid-column:1/-1; padding:12px;">UI Preview Mode — connect FastAPI + .env to view live doctor time slots.</div>';
+      '<div class="empty" style="grid-column:1/-1; padding:12px;">Offline preview mode — connect FastAPI and Supabase to view live doctor time slots.</div>';
     $("list").innerHTML =
-      '<div class="empty">UI Preview Mode — connect FastAPI with .env to load live appointments.</div>';
+      '<div class="empty">Offline preview mode — connect FastAPI and Supabase to load live appointments.</div>';
     return;
   }
 
@@ -285,7 +285,7 @@ async function load() {
               ${statusPill(a.status)}
               <span class="item-title">${esc(a.booking_for === "SOMEONE_ELSE" ? `For ${a.patient_name}` : "For Myself")}</span>
             </div>
-            <div class="item-sub">Location: ${esc(a.location)} · Phone: ${esc(a.contact_phone)}</div>
+            <div class="item-sub">Location: ${esc(a.location)}, Phone: ${esc(a.contact_phone)}</div>
           </div>
         </article>`
       )
@@ -308,7 +308,7 @@ function renderFines(fines) {
           <div style="flex:1;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               ${statusPill(f.status)}
-              <span class="item-title mono">INR ${esc(f.amount)}</span>
+              <span class="item-title">INR ${esc(f.amount)}</span>
               ${f.ambulance_request_id ? `<span class="pill">Ambulance #${esc(f.ambulance_request_id)}</span>` : ""}
             </div>
             <div class="item-sub">${esc(f.reason)}</div>
@@ -359,10 +359,10 @@ function renderMedicinesList() {
           <div style="flex:1;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span class="item-title">${esc(m.name)}</span>
-              ${m.strength ? `<span class="pill mono">${esc(m.strength)}</span>` : ""}
+              ${m.strength ? `<span class="pill">${esc(m.strength)}</span>` : ""}
               ${m.available ? '<span class="pill pill-ok">Available</span>' : '<span class="pill pill-danger">Out of stock</span>'}
             </div>
-            <div class="item-sub">Stock: ${esc(m.stock_qty)}${m.notes ? ` · ${esc(m.notes)}` : ""}</div>
+            <div class="item-sub">Stock: ${esc(m.stock_qty)}${m.notes ? ` — ${esc(m.notes)}` : ""}</div>
           </div>
         </article>`
       )
@@ -378,7 +378,7 @@ function renderMedicineRequests(rows) {
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               ${statusPill(r.status)}
               <span class="item-title">${esc(r.medicine_name)}</span>
-              ${r.strength ? `<span class="pill mono">${esc(r.strength)}</span>` : ""}
+              ${r.strength ? `<span class="pill">${esc(r.strength)}</span>` : ""}
             </div>
             ${r.reason ? `<div class="item-sub">${esc(r.reason)}</div>` : ""}
           </div>

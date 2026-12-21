@@ -42,7 +42,7 @@
 
       <div class="sidebar-foot">
         <span id="connPill" class="pill pill-warn">Connecting</span>
-        <span>Physician Workspace · IST</span>
+        <span>Physician workspace (IST)</span>
       </div>
     </aside>
 
@@ -51,7 +51,7 @@
         <div class="topbar-meta">
           <button type="button" class="menu-btn" onclick="toggleSidebar(true)">Menu</button>
           <div>
-            <div class="eyebrow">Physician Workspace · Asia/Kolkata</div>
+            <div class="header-context">SMVDU Medical Aid Center, times in IST</div>
             <strong id="activeViewTitle" style="font-size:1.05rem;">Doctor Dashboard</strong>
           </div>
         </div>
@@ -64,62 +64,73 @@
       <main class="main-body">
         <!-- Dashboard Overview Hub -->
         <div data-section="dashboard">
+          <section class="solar-welcome">
+            <div>
+              <h1>Clinical desk overview</h1>
+              <p>Review urgent student alerts, complete consultations with prescriptions, check prior revisit history, or request leave and pharmacy stock.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" onclick="switchPanelView('queue')">Open patient queue</button>
+              <button type="button" class="btn btn-ghost" onclick="switchPanelView('patients')">Past prescriptions</button>
+            </div>
+          </section>
+
           <div class="dash-tiles" aria-label="Doctor quick actions">
             <button type="button" class="dash-tile" onclick="switchPanelView('queue')">
-              <div class="dash-tile-top"><span class="pill pill-ok">OPD Queue</span></div>
-              <h3>Patient Queue &amp; Consult</h3>
+              <div class="dash-tile-top"><span class="pill pill-ok">OPD queue</span></div>
+              <h3>Patient queue &amp; consult</h3>
               <p>Acknowledge urgent alerts and complete active consultations.</p>
-              <span class="dash-tile-cta">Open Queue &rarr;</span>
+              <span class="dash-tile-cta">Open queue</span>
             </button>
             <button type="button" class="dash-tile" onclick="switchPanelView('patients')">
               <div class="dash-tile-top"><span class="pill">History</span></div>
-              <h3>Patients &amp; Past Rx</h3>
+              <h3>Patients &amp; past Rx</h3>
               <p>Review prior prescriptions on revisits and add scribe notes.</p>
-              <span class="dash-tile-cta">Open Patients &rarr;</span>
+              <span class="dash-tile-cta">Open patients</span>
             </button>
             <button type="button" class="dash-tile" onclick="switchPanelView('requests')">
               <div class="dash-tile-top"><span class="pill pill-warn">Schedule</span></div>
-              <h3>Leave &amp; Reschedules</h3>
+              <h3>Leave &amp; reschedules</h3>
               <p>Apply for leave or request MAC Admin to reschedule a visit.</p>
-              <span class="dash-tile-cta">Manage Requests &rarr;</span>
+              <span class="dash-tile-cta">Manage requests</span>
             </button>
             <button type="button" class="dash-tile" onclick="switchPanelView('medicines')">
-              <div class="dash-tile-top"><span class="pill pill-brand">Doctor Request</span></div>
-              <h3>Request Medicines</h3>
+              <div class="dash-tile-top"><span class="pill pill-brand">Doctor request</span></div>
+              <h3>Request medicines</h3>
               <p>Inspect MAC stock and request new medicines from administration.</p>
-              <span class="dash-tile-cta">Open Pharmacy &rarr;</span>
+              <span class="dash-tile-cta">Open pharmacy</span>
             </button>
           </div>
 
           <section class="kpi-grid" aria-label="Doctor live facts">
             <div class="kpi-card">
-              <div class="kpi-label">Approved Queue</div>
-              <div class="kpi-value mono" id="kpiQueue">0</div>
+              <div class="kpi-label">Approved queue</div>
+              <div class="kpi-value" id="kpiQueue">0</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Unacknowledged Reports</div>
-              <div class="kpi-value mono" id="kpiReports">0</div>
+              <div class="kpi-label">Unacknowledged reports</div>
+              <div class="kpi-value" id="kpiReports">0</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Past Prescriptions</div>
-              <div class="kpi-value mono" id="kpiRx">0</div>
+              <div class="kpi-label">Past prescriptions</div>
+              <div class="kpi-value" id="kpiRx">0</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Leave &amp; Reschedules</div>
-              <div class="kpi-value mono" id="kpiReqs">0</div>
+              <div class="kpi-label">Leave &amp; reschedules</div>
+              <div class="kpi-value" id="kpiReqs">0</div>
             </div>
           </section>
 
           <section class="card">
             <div class="card-head">
               <div>
-                <h2>Today&apos;s Clinical Snapshot</h2>
-                <p class="card-desc">Unacknowledged urgent alerts and next patients in your OPD queue.</p>
+                <h2>Today&apos;s clinical snapshot</h2>
+                <p class="card-desc">Unacknowledged urgent alerts and waiting patients in your OPD queue.</p>
               </div>
-              <button type="button" class="btn btn-primary btn-sm" onclick="switchPanelView('queue')">Start Consultation</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="switchPanelView('queue')">Start consultation</button>
             </div>
             <div id="docDashSnapshot" class="stack">
-              <div class="empty">UI Preview Mode — connect FastAPI + .env to load live clinical queue.</div>
+              <div class="empty">Offline preview mode — connect FastAPI and Supabase to load live clinical queue.</div>
             </div>
           </section>
         </div>
@@ -196,7 +207,7 @@
                 <h2>My Patients &amp; Past Prescriptions</h2>
                 <p class="card-desc">Inspect previous prescriptions and clinical notes when a patient revisits, or append scribe notes.</p>
               </div>
-              <span class="pill mono" id="rxCountBadge">0 records</span>
+              <span class="pill" id="rxCountBadge">0 records</span>
             </div>
             <div class="field">
               <label for="rxSearch">Filter by patient name, email, diagnosis, or medicine</label>

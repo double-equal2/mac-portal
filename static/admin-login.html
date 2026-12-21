@@ -15,28 +15,37 @@
         <div>
           <div style="display:flex; align-items:center; gap:12px;">
             <img src="smvdu-logo.png" alt="SMVDU Emblem" class="brand-logo brand-logo-lg">
-            <span class="pill pill-dark">SMVDU MAC · Administration</span>
+            <span class="pill pill-dark">SMVDU MAC Administration</span>
           </div>
-          <h1 style="margin-top:20px; color:#f5f5f0;">
-            Operations,<br>Schedules &amp; Triage.
+          <h1 style="margin-top:20px; color:#f4faf5;">
+            Operations,<br>schedules &amp; triage
           </h1>
-          <p class="subtitle" style="color:#c2ccc4; margin-top:12px;">
+          <p class="subtitle" style="color:#cce2d2; margin-top:12px;">
             Restricted access for Medical Aid Center staff. Approve student
-            appointments, publish 15-minute doctor slots, register walk-ins,
-            and monitor urgent safety alerts.
+            appointments, publish doctor slots, register walk-ins, and route
+            urgent ambulance dispatches.
           </p>
         </div>
 
-        <p style="margin:0; font-size:0.78rem; color:#a8a39c;">
-          Only authorized MAC administrators can access this console. Self
-          registration is disabled on this page.
-        </p>
+        <div>
+          <svg class="solar-horizon" viewBox="0 0 360 110" fill="none" aria-hidden="true">
+            <circle cx="84" cy="40" r="22" fill="#ff860c" fill-opacity="0.9"/>
+            <circle cx="84" cy="40" r="36" fill="#ff860c" fill-opacity="0.18"/>
+            <path d="M0 84 C64 52, 132 76, 206 58 C264 44, 314 64, 360 76 L360 110 L0 110 Z" fill="#1e5438"/>
+            <path d="M0 98 C92 78, 178 96, 260 80 C306 72, 336 82, 360 90 L360 110 L0 110 Z" fill="#008131" fill-opacity="0.65"/>
+            <path d="M18 94 Q180 76 342 96" stroke="#ffb56b" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 5"/>
+          </svg>
+          <p style="margin:12px 0 0; font-size:0.8rem; color:#bed6c5;">
+            Only authorized MAC administrators can open this console. Self
+            registration is disabled here.
+          </p>
+        </div>
       </section>
 
       <section class="auth-form-pane">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:16px;">
-          <span class="eyebrow">Admin Access</span>
-          <span id="connPill" class="pill">Checking API</span>
+          <span class="header-context">MAC Administration</span>
+          <span id="connPill" class="pill">Checking connection</span>
         </div>
 
         <h2 style="margin:0; font-size:1.4rem; letter-spacing:-0.025em;">
@@ -67,8 +76,8 @@
           </button>
         </form>
 
-        <div style="margin-top:22px; padding-top:14px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-size:0.78rem; color:var(--ink-muted);">
-          <a href="login.html" style="text-decoration:underline;">&larr; Student &amp; Doctor login</a>
+        <div style="margin-top:22px; padding-top:14px; border-top:1px solid var(--line-botanical); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-size:0.78rem; color:var(--canopy-muted);">
+          <a href="login.html" style="text-decoration:underline;">Student and doctor login</a>
           <a href="admin.html" style="text-decoration:underline;">Preview Admin layout</a>
         </div>
       </section>

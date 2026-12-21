@@ -45,6 +45,7 @@ function setConnPill(connected, label) {
 
 function statusPill(status) {
   const s = String(status || "");
+  const label = s.replaceAll("_", " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
   const cls =
     s === "APPROVED" || s === "COMPLETED" || s === "PAID" || s === "RESOLVED" || s === "PROCURED"
       ? "pill-ok"
@@ -59,7 +60,7 @@ function statusPill(status) {
             s === "UNAVAILABLE"
           ? "pill-danger"
           : "";
-  return `<span class="pill ${cls}">${esc(s.replaceAll("_", " "))}</span>`;
+  return `<span class="pill ${cls}">${esc(label)}</span>`;
 }
 
 function toggleSidebar(forceOpen) {
@@ -155,7 +156,7 @@ async function init() {
     return true;
   } catch {
     config = { phone: null };
-    setConnPill(false, "UI Preview (No API)");
+    setConnPill(false, "Offline preview");
     return false;
   }
 }

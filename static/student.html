@@ -56,7 +56,7 @@
 
       <div class="sidebar-foot">
         <span id="connPill" class="pill pill-warn">Connecting</span>
-        <span id="welcomeSub" style="word-break:break-word;">Student Workspace · IST</span>
+        <span id="welcomeSub" style="word-break:break-word;">Student workspace (IST)</span>
       </div>
     </aside>
 
@@ -65,7 +65,7 @@
         <div class="topbar-meta">
           <button type="button" class="menu-btn" onclick="toggleSidebar(true)">Menu</button>
           <div>
-            <div class="eyebrow">Student Workspace · Asia/Kolkata</div>
+            <div class="header-context">SMVDU Medical Aid Center, times in IST</div>
             <strong id="activeViewTitle" style="font-size:1.05rem;">Student Dashboard</strong>
           </div>
         </div>
@@ -116,78 +116,89 @@
 
         <!-- Dashboard Overview Hub -->
         <div data-section="dashboard">
+          <section class="solar-welcome">
+            <div>
+              <h1>Your campus health hub</h1>
+              <p>Book Medical Aid Center consultations, check live pharmacy stock, follow up on prescriptions, or request urgent ambulance dispatch.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" onclick="switchPanelView('book')">Book consultation</button>
+              <button type="button" class="btn btn-ghost" onclick="switchPanelView('medicines')">Check medicines</button>
+            </div>
+          </section>
+
           <div class="dash-tiles" aria-label="Quick actions">
             <button type="button" class="dash-tile" onclick="switchPanelView('book')">
-              <div class="dash-tile-top"><span class="pill pill-ok">7-Day Window</span></div>
-              <h3>Book Consultation</h3>
-              <p>Pick a doctor, date, and free 15-min IST slot.</p>
-              <span class="dash-tile-cta">Open Booking &rarr;</span>
+              <div class="dash-tile-top"><span class="pill pill-ok">7-day window</span></div>
+              <h3>Book consultation</h3>
+              <p>Pick a doctor, date, and open IST slot.</p>
+              <span class="dash-tile-cta">Open booking</span>
             </button>
             <button type="button" class="dash-tile" onclick="switchPanelView('emergency')">
               <div class="dash-tile-top"><span class="pill pill-danger">Priority</span></div>
-              <h3>Emergency &amp; Ambulance</h3>
-              <p>Call MAC or dispatch an ambulance for yourself or someone else.</p>
-              <span class="dash-tile-cta">Open Emergency &rarr;</span>
+              <h3>Emergency &amp; ambulance</h3>
+              <p>Call the MAC or dispatch an ambulance for yourself or someone else.</p>
+              <span class="dash-tile-cta">Open emergency</span>
             </button>
             <button type="button" class="dash-tile" onclick="switchPanelView('records')">
               <div class="dash-tile-top"><span class="pill">Clinical</span></div>
-              <h3>Prescriptions &amp; Revisits</h3>
-              <p>View advised medicines, doctor notes, and book follow-ups.</p>
-              <span class="dash-tile-cta">View Records &rarr;</span>
+              <h3>Prescriptions &amp; revisits</h3>
+              <p>Review advised medicines, doctor notes, and book follow-ups.</p>
+              <span class="dash-tile-cta">View records</span>
             </button>
             <button type="button" class="dash-tile" onclick="switchPanelView('medicines')">
               <div class="dash-tile-top"><span class="pill pill-brand">Pharmacy</span></div>
-              <h3>Medicine Availability</h3>
-              <p>Check MAC stock or request a medicine to be procured.</p>
-              <span class="dash-tile-cta">Check Medicines &rarr;</span>
+              <h3>Medicine availability</h3>
+              <p>Check current MAC stock or request a medicine to be stocked.</p>
+              <span class="dash-tile-cta">Check medicines</span>
             </button>
             <button type="button" class="dash-tile" onclick="switchPanelView('notifications')">
               <div class="dash-tile-top"><span class="pill pill-warn">Alerts</span></div>
-              <h3>Doctor Availability &amp; Notices</h3>
-              <p>See doctor leave periods, visit approvals, and fine alerts.</p>
-              <span class="dash-tile-cta">View Notices &rarr;</span>
+              <h3>Doctor availability &amp; notices</h3>
+              <p>See doctor leave dates, visit approvals, and fine alerts.</p>
+              <span class="dash-tile-cta">View notices</span>
             </button>
             <button type="button" class="dash-tile" onclick="switchPanelView('fines')">
               <div class="dash-tile-top"><span class="pill pill-danger">Dues</span></div>
-              <h3>Fines &amp; Support</h3>
+              <h3>Fines &amp; support</h3>
               <p>Check ambulance misuse fines or register a complaint.</p>
-              <span class="dash-tile-cta">Open Fines &rarr;</span>
+              <span class="dash-tile-cta">Open fines</span>
             </button>
           </div>
 
           <section class="kpi-grid" aria-label="Student live facts">
             <div class="kpi-card">
-              <div class="kpi-label">Active Bookings</div>
-              <div class="kpi-value mono" id="kpiActive">0 / 2</div>
+              <div class="kpi-label">Active bookings</div>
+              <div class="kpi-value" id="kpiActive">0 / 2</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Open Slots (7d)</div>
-              <div class="kpi-value mono" id="kpiSlots">0</div>
+              <div class="kpi-label">Open slots (7d)</div>
+              <div class="kpi-value" id="kpiSlots">0</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Unread Alerts &amp; Leaves</div>
-              <div class="kpi-value mono" id="kpiAlerts">0</div>
+              <div class="kpi-label">Unread alerts &amp; leaves</div>
+              <div class="kpi-value" id="kpiAlerts">0</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Revisits Due</div>
-              <div class="kpi-value mono" id="kpiRevisits">0</div>
+              <div class="kpi-label">Revisits due</div>
+              <div class="kpi-value" id="kpiRevisits">0</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Unpaid Fines</div>
-              <div class="kpi-value mono" id="kpiFines">INR 0</div>
+              <div class="kpi-label">Unpaid fines</div>
+              <div class="kpi-value" id="kpiFines">INR 0</div>
             </div>
           </section>
 
           <section class="card">
             <div class="card-head">
               <div>
-                <h2>Today&apos;s Snapshot</h2>
-                <p class="card-desc">Your latest notifications, upcoming appointments, and any active fines.</p>
+                <h2>Today&apos;s snapshot</h2>
+                <p class="card-desc">Your latest notices, upcoming appointments, and active fines.</p>
               </div>
-              <button type="button" class="btn btn-ghost btn-sm" onclick="switchPanelView('book')">New Booking</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="switchPanelView('book')">New booking</button>
             </div>
             <div id="dashSnapshot" class="stack">
-              <div class="empty">UI Preview Mode — connect FastAPI + .env to load live student activity.</div>
+              <div class="empty">Offline preview mode — connect FastAPI and Supabase to load live student activity.</div>
             </div>
           </section>
         </div>
@@ -236,7 +247,7 @@
                 <h2>My Appointments</h2>
                 <p class="card-desc">Cancel pending or approved visits up to 2 hours before start.</p>
               </div>
-              <span class="pill mono" id="apptCount">0 total</span>
+              <span class="pill" id="apptCount">0 total</span>
             </div>
             <div id="list" class="stack">
               <div class="empty">No appointments loaded yet.</div>
@@ -428,7 +439,7 @@
                 <h2>Ask MAC Assistant</h2>
                 <p class="card-desc">MAC timings, booking steps, and approved campus policies (18+).</p>
               </div>
-              <span class="pill">RAG · Cited</span>
+              <span class="pill">Cited answers</span>
             </div>
             <div class="field">
               <label for="q">Question</label>

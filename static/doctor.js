@@ -54,7 +54,7 @@ function renderPastConsultations() {
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span class="item-title">${esc(patientName)}</span>
               ${a.student?.email ? `<span class="pill">${esc(a.student.email)}</span>` : ""}
-              <span class="pill mono">${time(a.slots?.starts_at)}</span>
+              <span class="pill">${time(a.slots?.starts_at)}</span>
               ${c?.followup_date ? `<span class="pill pill-warn">Revisit: ${esc(c.followup_date)}</span>` : ""}
             </div>
             ${
@@ -98,9 +98,9 @@ async function load() {
   const connected = await init();
   if (!connected) {
     $("reports").innerHTML =
-      '<div class="empty">UI Preview Mode — start FastAPI with .env to load live alerts.</div>';
+      '<div class="empty">Offline preview mode — start FastAPI with .env to load live alerts.</div>';
     $("queue").innerHTML =
-      '<div class="empty">UI Preview Mode — start FastAPI with .env to load patient queue.</div>';
+      '<div class="empty">Offline preview mode — start FastAPI with .env to load patient queue.</div>';
     return;
   }
 
@@ -146,7 +146,7 @@ async function load() {
           <div style="flex:1; min-width:200px;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span class="item-title">${esc(nameRaw)}</span>
-              <span class="pill mono">${time(a.slots?.starts_at)}</span>
+              <span class="pill">${time(a.slots?.starts_at)}</span>
               ${isRevisit ? '<span class="pill pill-brand">Revisiting patient</span>' : ""}
             </div>
             <div class="item-sub">${esc(a.reason || "No reason entered")}</div>
@@ -212,10 +212,10 @@ async function load() {
           <div style="flex:1;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span class="item-title">${esc(m.name)}</span>
-              ${m.strength ? `<span class="pill mono">${esc(m.strength)}</span>` : ""}
+              ${m.strength ? `<span class="pill">${esc(m.strength)}</span>` : ""}
               ${m.available ? '<span class="pill pill-ok">Available</span>' : '<span class="pill pill-danger">Out of stock</span>'}
             </div>
-            <div class="item-sub">Stock: ${esc(m.stock_qty)}${m.notes ? ` · ${esc(m.notes)}` : ""}</div>
+            <div class="item-sub">Stock: ${esc(m.stock_qty)}${m.notes ? ` — ${esc(m.notes)}` : ""}</div>
           </div>
         </article>`
       )
@@ -229,7 +229,7 @@ async function load() {
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               ${statusPill(r.status)}
               <span class="item-title">${esc(r.medicine_name)}</span>
-              ${r.strength ? `<span class="pill mono">${esc(r.strength)}</span>` : ""}
+              ${r.strength ? `<span class="pill">${esc(r.strength)}</span>` : ""}
             </div>
             ${r.reason ? `<div class="item-sub">${esc(r.reason)}</div>` : ""}
           </div>
@@ -288,7 +288,7 @@ function renderDocDashSnapshot(d) {
   }
   for (const a of (d.appointments || []).slice(0, 3)) {
     parts.push(`<div class="item-row">
-      <div><strong>${who(a)}</strong> · ${time(a.slots?.starts_at)} — ${esc(a.reason || "")}</div>
+      <div><strong>${who(a)}</strong> — ${time(a.slots?.starts_at)}${a.reason ? ` (${esc(a.reason)})` : ""}</div>
       <button type="button" class="btn btn-primary btn-sm" onclick="selectPatient(${a.id})">Consult</button>
     </div>`);
   }

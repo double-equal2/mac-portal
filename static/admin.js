@@ -121,7 +121,7 @@ function renderPendingAndActive(d) {
           <div style="flex:1; min-width:220px;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span class="item-title">${esc(a.student?.name || "Student")}</span>
-              <span class="pill mono">${time(a.slots?.starts_at)}</span>
+              <span class="pill">${time(a.slots?.starts_at)}</span>
             </div>
             <div class="item-sub">${esc(a.reason || "No reason entered")}</div>
             <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
@@ -146,7 +146,7 @@ function renderPendingAndActive(d) {
           <div style="flex:1; min-width:200px;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span class="item-title">${esc(a.student?.name || a.walk_in_name || "Patient")}</span>
-              <span class="pill mono">${time(a.slots?.starts_at)}</span>
+              <span class="pill">${time(a.slots?.starts_at)}</span>
               <span class="pill">${esc(a.doctor?.name || "Doctor")}</span>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
@@ -219,7 +219,7 @@ function renderComplaintsAndLeaves(d) {
           <div style="flex:1;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               ${statusPill(rq.status)}
-              <span class="item-title">${esc(rq.doctor?.name || "Doctor")} · Appt #${esc(rq.appointment_id)}</span>
+              <span class="item-title">${esc(rq.doctor?.name || "Doctor")} — Appt #${esc(rq.appointment_id)}</span>
               ${rq.preferred_time ? `<span class="pill">${esc(rq.preferred_time)}</span>` : ""}
             </div>
             <div class="item-sub">${esc(rq.reason)}</div>
@@ -240,7 +240,7 @@ function renderComplaintsAndLeaves(d) {
     (d.history || [])
       .map(
         (h) => `<div class="item-row" style="padding:9px 12px;">
-          <span class="mono" style="font-size:0.8rem;">Appt #${esc(h.appointment_id)}</span>
+          <span style="font-size:0.84rem; font-weight:600;">Appt #${esc(h.appointment_id)}</span>
           ${statusPill(h.status)}
         </div>`
       )
@@ -255,10 +255,10 @@ function renderComplaintsAndLeaves(d) {
           <div style="flex:1;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span class="item-title">${esc(m.name)}</span>
-              ${m.strength ? `<span class="pill mono">${esc(m.strength)}</span>` : ""}
+              ${m.strength ? `<span class="pill">${esc(m.strength)}</span>` : ""}
               ${m.available ? '<span class="pill pill-ok">Available</span>' : '<span class="pill pill-danger">Out of stock</span>'}
             </div>
-            <div class="item-sub">Stock: ${esc(m.stock_qty)}${m.notes ? ` · ${esc(m.notes)}` : ""}</div>
+            <div class="item-sub">Stock: ${esc(m.stock_qty)}${m.notes ? ` — ${esc(m.notes)}` : ""}</div>
           </div>
           <button type="button" class="btn btn-ghost btn-sm" onclick="toggleMedicine(${m.id}, ${!m.available})">
             ${m.available ? "Mark Out of Stock" : "Mark Available"}
@@ -283,7 +283,7 @@ function renderComplaintsAndLeaves(d) {
               ${roleBadge}
               ${statusPill(r.status)}
               <span class="item-title">${esc(r.medicine_name)}</span>
-              ${r.strength ? `<span class="pill mono">${esc(r.strength)}</span>` : ""}
+              ${r.strength ? `<span class="pill">${esc(r.strength)}</span>` : ""}
             </div>
             <div class="item-sub">${esc(r.student?.name || r.student?.email || "Requester")}${r.reason ? ` — ${esc(r.reason)}` : ""}</div>
           </div>
@@ -301,17 +301,17 @@ async function load() {
   const connected = await init();
   if (!connected) {
     $("alerts").innerHTML =
-      '<div class="banner banner-warn">UI Preview Mode — start FastAPI with .env to load live approvals, dispatch queue, and complaints.</div>';
+      '<div class="banner banner-warn">Offline preview mode — start FastAPI with .env to load live approvals, dispatch queue, and complaints.</div>';
     $("counts").innerHTML = [
-      "PENDING APPROVAL",
-      "APPROVED",
-      "AMBULANCE REQUESTS",
-      "OPEN COMPLAINTS",
+      "Pending approval",
+      "Approved visits",
+      "Ambulance requests",
+      "Open complaints",
     ]
       .map(
         (label) => `<div class="kpi-card">
           <div class="kpi-label">${label}</div>
-          <div class="kpi-value mono">—</div>
+          <div class="kpi-value">—</div>
         </div>`
       )
       .join("");
@@ -356,7 +356,7 @@ async function load() {
     .map(
       ([label, val]) => `<div class="kpi-card">
         <div class="kpi-label">${label}</div>
-        <div class="kpi-value mono">${val}</div>
+        <div class="kpi-value">${val}</div>
       </div>`
     )
     .join("");
@@ -508,7 +508,7 @@ function renderFinesLedger(fines) {
           <div style="flex:1; min-width:200px;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               ${statusPill(f.status)}
-              <span class="item-title mono">INR ${esc(f.amount)}</span>
+              <span class="item-title">INR ${esc(f.amount)}</span>
               <span class="pill">${esc(f.student?.name || f.student?.email || "Student")}</span>
               ${f.ambulance_request_id ? `<span class="pill">Ambulance #${esc(f.ambulance_request_id)}</span>` : ""}
             </div>
@@ -649,14 +649,14 @@ async function handleDoctorCsv(input) {
 
   const previewList = records
     .slice(0, 5)
-    .map((r) => `<li><strong>${esc(r.name)}</strong> — <span class="mono">${esc(r.email)}</span></li>`)
+    .map((r) => `<li><strong>${esc(r.name)}</strong> — <span>${esc(r.email)}</span></li>`)
     .join("");
   const extra = records.length > 5 ? `<p class="item-sub">...and ${records.length - 5} more.</p>` : "";
 
   if (!sb) {
     showModal(
       `CSV Parsed (${records.length} doctors)`,
-      `<p>UI Preview Mode: parsed from <strong>${esc(file.name)}</strong>. Connect FastAPI + Supabase to create accounts.</p><ul style="margin:8px 0 0 18px;">${previewList}</ul>${extra}`
+      `<p>Offline preview mode: parsed from <strong>${esc(file.name)}</strong>. Connect FastAPI and Supabase to create accounts.</p><ul style="margin:8px 0 0 18px;">${previewList}</ul>${extra}`
     );
     return;
   }
